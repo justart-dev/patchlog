@@ -6,37 +6,44 @@ on:
     - cron: '0 10 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Check Batch Status
         run: |
           echo "🔍 Checking batch execution status..."
-          
-          response=$(curl -s https://patchlog.vercel.app/api/batch-status)
-          echo "📊 Batch Status Response:"
-          echo "$response" | jq '.'
-          
-          # 오늘 배치 실행 여부 확인
-          today_executions=$(echo "$response" | jq -r '.todayExecutions // 0')
-          healthy=$(echo "$response" | jq -r '.healthy // false')
-          
+
+          http_status=$(curl -s -o /tmp/batch.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://patchlog.vercel.app/api/batch-status)
+
+          echo "📊 Batch Status Response (HTTP $http_status):"
+          jq '.' /tmp/batch.json || cat /tmp/batch.json
+          echo
+
+          if [ "$http_status" != "200" ]; then
+            echo "❌ Status API returned HTTP $http_status (auth or deployment problem)"
+            exit 1
+          fi
+
+          today_executions=$(jq -r '.todayExecutions // 0' /tmp/batch.json)
+          healthy=$(jq -r '.healthy // false' /tmp/batch.json)
+
           echo "Today executions: $today_executions"
           echo "Healthy: $healthy"
-          
-          if [ "$healthy" = "false" ] || [ "$today_executions" -eq 0 ]; then
+
+          if [ "$healthy" != "true" ] || [ "$today_executions" -eq 0 ]; then
             echo "❌ Batch execution failed or missing today!"
-            echo "🚨 Manual intervention required"
-            
-            # 실패 알림 (여기에 Slack, Discord 등 웹훅 추가 가능)
-            echo "::warning::Batch execution failed today. Check logs and trigger manual batch if needed."
-            
             exit 1
-          else
-            echo "✅ Batch execution healthy"
           fi
+
+          echo "✅ Batch execution healthy"
 
       - name: Create Issue on Failure
         if: failure()
@@ -46,21 +53,22 @@ jobs:
             const title = `🚨 Batch Execution Failed - ${new Date().toISOString().split('T')[0]}`;
             const body = `
             ## Batch 실행 실패 감지
-            
+
             **날짜**: ${new Date().toLocaleString('ko-KR', {timeZone: 'Asia/Seoul'})}
-            
+
             ### 문제
             - 오늘 배치가 실행되지 않았거나 실패했습니다.
-            
+            - 또는 모니터가 상태 API에서 401/5xx를 받았습니다 (CRON_SECRET 불일치·배포 문제).
+
             ### 확인 사항
             1. [Vercel 대시보드](https://vercel.com/dashboard) → Functions → Cron Jobs 상태 확인
-            2. [배치 상태 API](https://patchlog.vercel.app/api/batch-status) 확인
-            3. 수동 배치 실행: \`curl -X POST https://patchlog.vercel.app/api/marvel-batch -H "x-vercel-cron: 1" -H "user-agent: vercel-cron/1.0"\`
-            
+            2. 상태 API 확인: \`curl -H "Authorization: Bearer $CRON_SECRET" https://patchlog.vercel.app/api/batch-status\`
+            3. 수동 배치 실행: \`curl -X POST https://patchlog.vercel.app/api/marvel-batch -H "Authorization: Bearer $CRON_SECRET"\`
+
             ### Auto-generated
             이 이슈는 배치 모니터링 시스템에 의해 자동 생성되었습니다.
             `;
-            
+
             // 기존 오픈된 배치 실패 이슈가 있는지 확인
             const issues = await github.rest.issues.listForRepo({
               owner: context.repo.owner,
@@ -68,7 +76,7 @@ jobs:
               state: 'open',
               labels: 'batch-failure'
             });
-            
+
             if (issues.data.length === 0) {
               await github.rest.issues.create({
                 owner: context.repo.owner,
