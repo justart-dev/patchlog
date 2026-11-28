@@ -230,6 +230,7 @@ const CTA_IMAGE =
 export default function LandingClient() {
   const [selectedHeroId, setSelectedHeroId] = useState(HERO_SAMPLES[0].id);
   const [viewMode, setViewMode] = useState<"raw" | "patchlog">("raw");
+  const [hasTriedPatchlog, setHasTriedPatchlog] = useState(false);
 
   const activeHero =
     HERO_SAMPLES.find((hero) => hero.id === selectedHeroId) ?? HERO_SAMPLES[0];
@@ -492,17 +493,17 @@ export default function LandingClient() {
                   <div
                     role="tablist"
                     aria-label="보기 방식 전환"
-                    className="inline-flex self-start sm:self-end rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 shrink-0"
+                    className="inline-flex self-start sm:self-end rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 gap-1 shrink-0"
                   >
                     <button
                       type="button"
                       role="tab"
                       aria-selected={viewMode === "raw"}
                       onClick={() => setViewMode("raw")}
-                      className={`px-3.5 py-1.5 rounded-[3px] type-sm font-bold transition-[background-color,color] duration-150 ${
+                      className={`px-3.5 py-1.5 rounded-[3px] border type-sm font-bold transition-[background-color,color,border-color] duration-150 ${
                         viewMode === "raw"
-                          ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
-                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          ? "border-transparent bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
+                          : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       영문 원문
@@ -511,11 +512,16 @@ export default function LandingClient() {
                       type="button"
                       role="tab"
                       aria-selected={viewMode === "patchlog"}
-                      onClick={() => setViewMode("patchlog")}
-                      className={`px-3.5 py-1.5 rounded-[3px] type-sm font-bold transition-[background-color,color] duration-150 ${
+                      onClick={() => {
+                        setViewMode("patchlog");
+                        setHasTriedPatchlog(true);
+                      }}
+                      className={`relative px-3.5 py-1.5 rounded-[3px] border type-sm font-bold transition-[background-color,color,border-color] duration-150 ${
                         viewMode === "patchlog"
-                          ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
-                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          ? "border-transparent bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
+                          : !hasTriedPatchlog
+                            ? "border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent-surface)] patchlog-tab-cue"
+                            : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       패치로그
@@ -523,20 +529,26 @@ export default function LandingClient() {
                   </div>
                 </div>
 
-                {/* Live Document Canvas matching real /patch/[id] */}
-                <div className="pt-7">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-                    <h3 className="type-body font-extrabold text-[var(--text-primary)]">
-                      {viewMode === "patchlog"
-                        ? `${activeHero.koName} · ${activeHero.patchLabel}`
-                        : activeHero.rawEnglish.header}
-                    </h3>
-                    <span className="type-sm tabular-nums text-[var(--text-muted)]">
-                      {viewMode === "patchlog" ? activeHero.kstDate : activeHero.utcDate}
-                    </span>
-                  </div>
+                {/* Live Document Canvas: stacked in same CSS grid cell so height never jumps */}
+                <div className="pt-7 grid min-h-[340px]">
+                  {/* Raw English Layer */}
+                  <div
+                    aria-hidden={viewMode !== "raw"}
+                    className={`col-start-1 row-start-1 transition-opacity duration-150 ${
+                      viewMode === "raw"
+                        ? "opacity-100 pointer-events-auto"
+                        : "opacity-0 pointer-events-none select-none"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                      <h3 className="type-body font-extrabold text-[var(--text-primary)]">
+                        {activeHero.rawEnglish.header}
+                      </h3>
+                      <span className="type-sm tabular-nums text-[var(--text-muted)]">
+                        {activeHero.utcDate}
+                      </span>
+                    </div>
 
-                  {viewMode === "raw" ? (
                     <div className="border-t border-[var(--border-hairline)] pt-5 space-y-4">
                       <p className="type-body text-[var(--text-secondary)] max-w-[62ch]">
                         {activeHero.rawEnglish.intro}
@@ -549,7 +561,26 @@ export default function LandingClient() {
                         ))}
                       </ul>
                     </div>
-                  ) : (
+                  </div>
+
+                  {/* Patchlog Translated Layer */}
+                  <div
+                    aria-hidden={viewMode !== "patchlog"}
+                    className={`col-start-1 row-start-1 transition-opacity duration-150 ${
+                      viewMode === "patchlog"
+                        ? "opacity-100 pointer-events-auto"
+                        : "opacity-0 pointer-events-none select-none"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                      <h3 className="type-body font-extrabold text-[var(--text-primary)]">
+                        {activeHero.koName} · {activeHero.patchLabel}
+                      </h3>
+                      <span className="type-sm tabular-nums text-[var(--text-muted)]">
+                        {activeHero.kstDate}
+                      </span>
+                    </div>
+
                     <div className="border-t border-[var(--border-hairline)] pt-5 space-y-4">
                       <p className="type-body text-[var(--text-secondary)] max-w-[62ch] break-keep">
                         {activeHero.translatedIntro}
@@ -594,7 +625,7 @@ export default function LandingClient() {
                         ))}
                       </ul>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             </div>
