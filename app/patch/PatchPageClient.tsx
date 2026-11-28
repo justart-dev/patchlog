@@ -13,9 +13,8 @@ interface PatchPageClientProps {
   loadError?: string | null;
 }
 
-const dayLabels = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const dayLabels = ["일", "월", "화", "수", "목", "금", "토"];
 
-// Isolated Stats Component for Security & Performance
 function PatternAnalysisContent({ patchLogs }: { patchLogs: PatchLog[] }) {
   const updateStats = useMemo(() => {
     if (!patchLogs || patchLogs.length === 0) {
@@ -40,28 +39,33 @@ function PatternAnalysisContent({ patchLogs }: { patchLogs: PatchLog[] }) {
   }, [patchLogs]);
 
   return (
-    <>
-      <div className="flex items-end justify-between h-32 gap-2 mb-4">
+    <div>
+      <div className="flex items-end justify-between h-32 gap-2.5 mb-3">
         {dayLabels.map((day, index) => {
           const dayCount = updateStats.dayCounts[index] ?? 0;
-          const height = Math.max(15, (dayCount / (updateStats.topDayCount || 1)) * 100);
+          const height = Math.max(12, (dayCount / (updateStats.topDayCount || 1)) * 100);
+          const isPeak = dayCount > 0 && dayCount === updateStats.topDayCount;
           return (
-            <div key={day} className="flex-1 flex flex-col items-center group">
-              <div className="w-full bg-archive-zinc-100 dark:bg-archive-zinc-900 rounded-t-sm relative flex items-end justify-center overflow-hidden h-24">
-                <div 
-                  className="w-full bg-archive-zinc-950 dark:bg-white transition-all duration-700 ease-out origin-bottom"
+            <div key={day} className="flex-1 flex flex-col items-center">
+              <div className="w-full bg-[var(--bg-subtle)] rounded-t-sm relative flex items-end justify-center overflow-hidden h-24">
+                <div
+                  className={`w-full transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isPeak ? "bg-[var(--accent)]" : "bg-[var(--text-primary)]"
+                  }`}
                   style={{ height: `${height}%` }}
                 />
               </div>
-              <span className="mt-3 text-[10px] font-black text-archive-zinc-400">{day}</span>
+              <span className="mt-2 type-sm font-semibold tabular-nums text-[var(--text-muted)]">
+                {day}
+              </span>
             </div>
           );
         })}
       </div>
-      <p className="text-[10px] font-bold text-archive-zinc-500 uppercase tracking-tighter">
-        Based on last {updateStats.recentCount} segments
+      <p className="type-sm tabular-nums text-[var(--text-muted)]">
+        최근 {updateStats.recentCount}건 기준 (한국시간)
       </p>
-    </>
+    </div>
   );
 }
 
@@ -72,8 +76,6 @@ export default function PatchPageClient({
 }: PatchPageClientProps) {
   const { isSignedIn, isLoaded } = useUser();
 
-  // Clerk의 isLoaded는 서버(false)와 클라이언트 첫 렌더(true 가능)가 달라질 수 있어
-  // hydration 불일치를 유발한다. mounted 가드로 첫 렌더를 서버와 일치시킨다.
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
@@ -89,105 +91,127 @@ export default function PatchPageClient({
 
   if (loadError) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-[70vh] flex items-center justify-center p-6 pt-24">
         <StatusDisplay title="오류 발생" message={loadError} variant="error" showHomeButton className="py-12" />
       </div>
     );
   }
 
   return (
-    <div className="relative pb-20">
-      <div className="relative mx-auto w-full max-w-[1200px] px-6 space-y-12">
-        <header className="animate-hero-enter">
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-none mb-6">
-            MARVEL RIVALS<br />
-            <span className="text-archive-zinc-400">PATCH ARCHIVE</span>
-          </h1>
-          <p className="max-w-2xl text-archive-zinc-600 dark:text-archive-zinc-400 text-sm sm:text-base leading-relaxed">
-            마블 라이벌즈의 모든 밸런스 패치와 시스템 업데이트를 정밀 추적합니다.<br />
-            핵심 수치 변화를 중심으로 아카이빙된 기록을 확인하세요.
-          </p>
+    <div className="pt-24 pb-20">
+      <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-10">
+        {/* Direct Editorial Masthead */}
+        <header className="pb-8 border-b border-[var(--border-hairline)] flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-none text-[var(--text-primary)]">
+              MARVEL RIVALS
+              <br />
+              <span className="text-[var(--text-muted)]">PATCH ARCHIVE</span>
+            </h1>
+            <p className="mt-4 max-w-[56ch] type-body text-[var(--text-secondary)] break-keep">
+              마블 라이벌즈 밸런스 조정과 시즌 업데이트를 한국어로 정리해 기록합니다.
+            </p>
+          </div>
+          {latestDate ? (
+            <p className="type-sm font-semibold tabular-nums text-[var(--text-muted)] shrink-0">
+              최근 업데이트{" "}
+              <span className="text-[var(--text-primary)]">
+                {formatDateKST(latestDate, { year: "numeric", month: "2-digit", day: "2-digit" })}
+              </span>
+            </p>
+          ) : null}
         </header>
 
         {patchLogs.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-hero-enter [animation-delay:100ms]">
-              <article className="glass-card p-8 relative flex flex-col justify-between overflow-hidden min-h-[320px]">
-                {showLockOverlay && (
-                  <div className="absolute inset-0 z-20 flex items-center justify-center bg-archive-zinc-50/95 dark:bg-archive-zinc-950/95">
-                    <div className="text-center p-6">
-                      <p className="text-[10px] font-black tracking-widest uppercase mb-3 opacity-50">Data Encrypted</p>
-                      <>
-                        <p className="text-[11px] font-bold text-archive-zinc-500 dark:text-archive-zinc-400 mb-6 uppercase tracking-tight">상세 업데이트 주기 분석 데이터는<br />로그인 후 열람 가능합니다.</p>
-                        <SignInButton mode="modal">
-                          <button className="px-8 py-2.5 bg-hero-red-500 hover:bg-hero-red-600 text-white text-[10px] font-black tracking-widest uppercase rounded-sm transition-colors">
-                            Login to Access
-                          </button>
-                        </SignInButton>
-                      </>
-                    </div>
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Editorial Side Rail: top on mobile, right rail on desktop */}
+            <aside className="order-1 lg:order-2 lg:col-span-4 space-y-10 pb-10 border-b border-[var(--border-hairline)] lg:pb-0 lg:border-b-0 lg:pl-8 lg:border-l lg:border-[var(--border-hairline)]">
+              <section>
+                <h2 className="type-body font-extrabold text-[var(--text-primary)] mb-4">
+                  공식 하이라이트
+                </h2>
+                {latestVideo ? (
+                  <div className="aspect-video w-full rounded-sm overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+                    <iframe
+                      className="h-full w-full"
+                      src={`${latestVideo.embedUrl}?rel=0`}
+                      title={latestVideo.title}
+                      loading="lazy"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <div className="aspect-video w-full flex items-center justify-center rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                    <span className="type-sm text-[var(--text-muted)]">영상을 불러올 수 없습니다</span>
                   </div>
                 )}
-                
-                <div className="mb-8">
-                  <p className="text-[10px] font-black tracking-widest text-hero-blue-500 mb-2 uppercase">Pattern Analysis</p>
-                  <h3 className="text-xl font-black tracking-tight">업데이트 주기 분석</h3>
-                </div>
+              </section>
 
-                {showAnalysis ? (
-                  <PatternAnalysisContent patchLogs={patchLogs} />
-                ) : (
-                  <div className="flex flex-col">
-                    <div className="flex items-end justify-between h-32 gap-2 mb-4 px-2 opacity-10">
+              <section className="pt-8 border-t border-[var(--border-hairline)] relative">
+                <h2 className="type-body font-extrabold text-[var(--text-primary)] mb-5">
+                  요일별 업데이트 주기
+                </h2>
+
+                <div className="relative min-h-[180px]">
+                  {showLockOverlay ? (
+                    <div className="rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-center">
+                      <p className="type-sm text-[var(--text-secondary)] mb-5 break-keep">
+                        요일별 업데이트 주기 분석은 로그인 후 확인할 수 있습니다.
+                      </p>
+                      <SignInButton mode="modal">
+                        <button
+                          type="button"
+                          className="px-5 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white type-sm font-bold rounded-sm transition-colors duration-150"
+                        >
+                          로그인해서 보기
+                        </button>
+                      </SignInButton>
+                    </div>
+                  ) : showAnalysis ? (
+                    <PatternAnalysisContent patchLogs={patchLogs} />
+                  ) : (
+                    <div className="flex items-end justify-between h-32 gap-2.5 opacity-25">
                       {[...Array(7)].map((_, i) => (
-                        <div key={i} className="flex-1 bg-archive-zinc-200 dark:bg-archive-zinc-800 rounded-t-sm h-[20%]" />
+                        <div key={i} className="flex-1 bg-[var(--border-strong)] rounded-t-sm h-1/3" />
                       ))}
                     </div>
-                    <div className="h-3 w-32 bg-archive-zinc-200 dark:bg-archive-zinc-800 rounded opacity-10" />
-                  </div>
-                )}
-              </article>
+                  )}
+                </div>
+              </section>
+            </aside>
 
-              <article className="glass-card p-8 flex flex-col justify-between">
-                <div className="mb-6">
-                  <p className="text-[10px] font-black tracking-widest text-hero-red-500 mb-2 uppercase">Visual Intel</p>
-                  <h3 className="text-xl font-black tracking-tight">공식 하이라이트</h3>
-                </div>
-                {latestVideo ? (
-                  <div className="aspect-video w-full rounded-sm overflow-hidden ring-1 ring-black/5 dark:ring-white/10">
-                    <iframe className="h-full w-full" src={`${latestVideo.embedUrl}?rel=0`} title={latestVideo.title} loading="lazy" allowFullScreen />
-                  </div>
-                ) : (
-                  <div className="aspect-video w-full flex items-center justify-center bg-archive-zinc-100 dark:bg-archive-zinc-900 rounded-sm">
-                    <span className="text-[10px] font-black text-archive-zinc-400 tracking-widest uppercase">Video Signal Lost</span>
-                  </div>
-                )}
-              </article>
-            </div>
-
-            <section className="space-y-8 animate-hero-enter [animation-delay:200ms]">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-archive-zinc-200 dark:border-archive-zinc-800 pb-8">
-                <div>
-                  <h2 className="text-2xl font-black tracking-tighter uppercase">패치 로그 아카이브</h2>
-                  <p className="text-xs font-bold text-archive-zinc-500 mt-1 uppercase tracking-widest">밸런스 변경점부터 업데이트 내역까지 모두 기록합니다</p>
-                </div>
-                <div className="flex items-center gap-3 font-mono text-xs text-archive-zinc-400">
-                  <span className="text-[10px] uppercase tracking-widest">마지막 업데이트</span>
-                  <span className="text-archive-zinc-950 dark:text-white font-bold">
-                    {latestDate && formatDateKST(latestDate, { year: "numeric", month: "2-digit", day: "2-digit" })}
-                  </span>
-                </div>
+            {/* Primary Archive Stream: below rail on mobile, left main column on desktop */}
+            <section className="order-2 lg:order-1 lg:col-span-8">
+              <div className="flex items-baseline justify-between mb-4">
+                <h2 className="type-body font-extrabold text-[var(--text-primary)]">
+                  최신 업데이트 기록
+                </h2>
+                <span className="type-sm tabular-nums text-[var(--text-muted)]">
+                  최근 {patchLogs.length}건
+                </span>
               </div>
+
               <PatchList patchLogs={patchLogs} />
+
               <div className="flex justify-center pt-10">
-                <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="px-8 py-3 glass rounded-sm text-xs font-black uppercase tracking-widest transition-colors">Return to Top</button>
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="px-6 py-2.5 surface-panel rounded-sm type-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-[color,border-color] duration-150"
+                >
+                  맨 위로
+                </button>
               </div>
             </section>
-          </>
+          </div>
         ) : (
-          <div className="glass-card py-24 text-center">
-            <h2 className="text-2xl font-black mb-4 uppercase tracking-tighter">No Records Found</h2>
-            <p className="max-w-md mx-auto text-archive-zinc-500 text-sm leading-relaxed">데이터베이스에 저장된 기록이 없습니다.</p>
+          <div className="py-24 text-center border-b border-[var(--border-hairline)]">
+            <h2 className="type-heading font-black text-[var(--text-primary)] mb-3">
+              아직 등록된 패치노트가 없습니다
+            </h2>
+            <p className="type-body text-[var(--text-muted)]">
+              새 업데이트가 수집되면 이곳에 자동으로 표시됩니다.
+            </p>
           </div>
         )}
       </div>

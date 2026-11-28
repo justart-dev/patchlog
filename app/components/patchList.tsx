@@ -1,4 +1,5 @@
 import { memo, useMemo } from "react";
+import Link from "next/link";
 import { replaceEnglishTitles } from "../utils/textReplacer";
 import { formatDateKST } from "../utils/dateFormatter";
 
@@ -44,41 +45,41 @@ export const PatchList = memo(function PatchList({ patchLogs }: PatchListProps) 
   }, [patchLogs]);
 
   return (
-    <ol className="border-t border-archive-zinc-200 dark:border-archive-zinc-800">
+    <ol className="border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
       {formattedPatchLogs.map((log) => (
-        <li key={log.id} className="border-b border-archive-zinc-200 dark:border-archive-zinc-800">
-          <a
+        <li key={log.id}>
+          <Link
             href={`/patch/${log.id}`}
-            className="group flex items-center gap-4 sm:gap-6 py-4 transition-colors hover:bg-archive-zinc-100/70 dark:hover:bg-archive-zinc-900/50"
+            className="group flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 py-5 px-2 -mx-2 rounded-sm transition-colors duration-150 hover:bg-[var(--bg-surface)]"
           >
             <time
-              className="w-24 sm:w-28 shrink-0 font-mono text-[10px] sm:text-xs whitespace-nowrap text-archive-zinc-400"
+              className="sm:w-28 shrink-0 type-sm font-semibold tabular-nums whitespace-nowrap text-[var(--text-muted)]"
               title={log.formattedDate}
             >
               {log.dateLabel}
             </time>
 
             <span className="min-w-0 flex-1">
-              <span className="block font-bold text-sm sm:text-base tracking-tight truncate group-hover:text-hero-red-500 transition-colors">
+              <span className="block type-body font-bold text-[var(--text-primary)] tracking-tight group-hover:text-[var(--accent)] transition-colors duration-150 truncate">
                 {replaceEnglishTitles(log.title)}
               </span>
-              <span className="block mt-0.5 font-mono text-[10px] uppercase tracking-widest text-archive-zinc-400">
-                {log.app_name}
-                {typeof log.view_count === "number" ? (
-                  <span className="ml-3 text-archive-zinc-400">VIEWS {log.view_count.toLocaleString("ko-KR")}</span>
-                ) : null}
-              </span>
+              {typeof log.view_count === "number" ? (
+                <span className="block mt-0.5 type-sm tabular-nums text-[var(--text-muted)]">
+                  조회 {log.view_count.toLocaleString("ko-KR")}
+                </span>
+              ) : null}
             </span>
 
             <svg
-              className="w-4 h-4 shrink-0 text-archive-zinc-300 dark:text-archive-zinc-700 transition-transform group-hover:translate-x-1 group-hover:text-hero-red-500"
+              className="hidden sm:block w-4 h-4 shrink-0 text-[var(--text-muted)] transition-[transform,color] duration-150 group-hover:translate-x-1 group-hover:text-[var(--accent)]"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
+              aria-hidden="true"
             >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
             </svg>
-          </a>
+          </Link>
         </li>
       ))}
     </ol>

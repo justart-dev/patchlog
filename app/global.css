@@ -2,147 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-
-
-/* 테마 전환 트랜지션은 body로 제한해 전체 문서 리페인트를 방지 */
-body {
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-/* Reduced motion: keep functional signals (focus, state change), drop movement */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-::selection {
-  background-color: #f83d54;
-  color: #ffffff;
-}
-
-/* ==================== TYPOGRAPHY REFINEMENT ==================== */
-body {
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-size-adjust: 100%;
-  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
-  letter-spacing: -0.011em;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-code,
-pre,
-kbd,
-samp {
-  font-family: var(--font-geist-mono), monospace;
-}
-
-/* ==================== UTILITIES ==================== */
-@layer utilities {
-  /* Flat hairline surface. Depth comes from borders, not blur or shadows. */
-  .glass {
-    @apply bg-white border border-archive-zinc-200 dark:bg-archive-zinc-950 dark:border-archive-zinc-800;
-  }
-
-  .glass-card {
-    @apply glass rounded-sm overflow-hidden;
-  }
-
-  .text-shadow-sm {
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  }
-
-  .comic-dots {
-    background-image: radial-gradient(circle at 1px 1px, currentColor 0.5px, transparent 0);
-    background-size: 8px 8px;
-    opacity: 0.1;
-  }
-}
-
-/* Hero visual: transform-only float, opt-in so reduced motion stays static */
-@keyframes hero-float {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-8px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-float {
-    animation: hero-float 5s ease-in-out infinite alternate;
-  }
-}
-
-/* ==================== DARK MODE ARTICLE STYLES ==================== */
-.dark article h1,
-.dark article h2,
-.dark article h3 {
-  color: theme('colors.archive-zinc.50') !important;
-}
-
-.dark article p,
-.dark article li {
-  color: theme('colors.archive-zinc.300') !important;
-}
-
-.dark article a {
-  color: theme('colors.hero-blue.400') !important;
-  border-bottom-color: theme('colors.hero-blue.400/30') !important;
-}
-
-.dark article blockquote {
-  background: theme('colors.archive-zinc.900/50') !important;
-  border-left-color: theme('colors.hero-blue.500') !important;
-}
-
-/* 본문에 인라인으로 박힌 라이트 전용 색상을 다크모드에서 보정 */
-.dark article strong {
-  color: theme('colors.archive-zinc.50') !important;
-}
-
-.dark article code {
-  background-color: theme('colors.archive-zinc.800') !important;
-  color: theme('colors.archive-zinc.100') !important;
-}
-
-.dark article pre {
-  background-color: theme('colors.archive-zinc.900') !important;
-  color: theme('colors.archive-zinc.200') !important;
-  border-color: theme('colors.archive-zinc.800') !important;
-}
-
-.dark article th {
-  color: theme('colors.archive-zinc.100') !important;
-  background-color: theme('colors.archive-zinc.900') !important;
-  border-bottom-color: theme('colors.archive-zinc.800') !important;
-}
-
-.dark article td {
-  color: theme('colors.archive-zinc.300') !important;
-  border-bottom-color: theme('colors.archive-zinc.800') !important;
-}
-
-.dark article hr {
-  border-top-color: theme('colors.archive-zinc.800') !important;
-}
-
-/* Syntax highlighting */
 :root {
+  --bg-canvas: #f7f7f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efeff2;
+  --header-bg: rgba(247, 247, 245, 0.94);
+  --text-primary: #111318;
+  --text-secondary: #3f4554;
+  --text-muted: #5a6173;
+  --border-hairline: #e2e4ea;
+  --border-strong: #c8ccd6;
+  --accent: #e11d38;
+  --accent-hover: #be122d;
+  --accent-surface: rgba(225, 29, 56, 0.1);
+  --semantic-buff: #1d4ed8;
+  --semantic-buff-surface: rgba(37, 99, 235, 0.12);
+  --semantic-nerf: #be122d;
+  --semantic-nerf-surface: rgba(225, 29, 56, 0.12);
+
+  /* Strict 3-size body typographic scale */
+  --text-heading: clamp(1.75rem, 2.8vw, 2.375rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  /* Syntax highlighting */
   --sh-class: #2d5e9d;
   --sh-identifier: #354150;
   --sh-sign: #8996a3;
@@ -155,6 +38,23 @@ samp {
 }
 
 .dark {
+  --bg-canvas: #0b0d12;
+  --bg-surface: #121620;
+  --bg-subtle: #181d2a;
+  --header-bg: rgba(11, 13, 18, 0.94);
+  --text-primary: #f4f5f8;
+  --text-secondary: #c8cdd9;
+  --text-muted: #98a0b3;
+  --border-hairline: #232938;
+  --border-strong: #374056;
+  --accent: #f43f5e;
+  --accent-hover: #e11d38;
+  --accent-surface: rgba(244, 63, 94, 0.14);
+  --semantic-buff: #60a5fa;
+  --semantic-buff-surface: rgba(96, 165, 250, 0.16);
+  --semantic-nerf: #fb7185;
+  --semantic-nerf-surface: rgba(251, 113, 133, 0.16);
+
   --sh-class: #60a5fa;
   --sh-identifier: #e4e4e7;
   --sh-sign: #a1a1aa;
@@ -164,6 +64,152 @@ samp {
   --sh-jsxliterals: #fdba74;
   --sh-property: #60a5fa;
   --sh-entity: #fca5a5;
+}
+
+/* 테마 전환 트랜지션은 body 배경/텍스트로 제한 */
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+  font-family: "Pretendard Variable", Pretendard, system-ui, -apple-system, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.65;
+  letter-spacing: -0.011em;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-geist-mono), monospace;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+/* Reduced motion: keep functional focus/state signals, drop movement */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer utilities {
+  .type-heading {
+    font-size: var(--text-heading);
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+  }
+
+  .type-body {
+    font-size: var(--text-body);
+    line-height: 1.65;
+  }
+
+  .type-sm {
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+
+  .surface-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .glass {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .glass-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.25rem;
+    overflow: hidden;
+  }
+}
+
+/* ==================== DARK MODE ARTICLE STYLES ==================== */
+.dark article h1,
+.dark article h2,
+.dark article h3 {
+  color: var(--text-primary) !important;
+}
+
+.dark article p,
+.dark article li {
+  color: var(--text-secondary) !important;
+}
+
+.dark article a {
+  color: var(--semantic-buff) !important;
+  border-bottom-color: rgba(96, 165, 250, 0.35) !important;
+}
+
+.dark article blockquote {
+  background: var(--bg-subtle) !important;
+  border-left-color: var(--semantic-buff) !important;
+}
+
+/* 본문에 인라인으로 박힌 라이트 전용 색상을 다크모드에서 보정 */
+.dark article strong {
+  color: var(--text-primary) !important;
+}
+
+.dark article code {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark article pre {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-hairline) !important;
+}
+
+.dark article th {
+  color: var(--text-primary) !important;
+  background-color: var(--bg-surface) !important;
+  border-bottom-color: var(--border-hairline) !important;
+}
+
+.dark article td {
+  color: var(--text-secondary) !important;
+  border-bottom-color: var(--border-hairline) !important;
+}
+
+.dark article hr {
+  border-top-color: var(--border-hairline) !important;
+}
+
+/* Patch content typography consistency */
+.patch-content p,
+.patch-content li {
+  font-size: var(--text-body);
+  line-height: 1.7;
 }
 
 table {

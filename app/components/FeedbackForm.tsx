@@ -86,9 +86,9 @@ export default function FeedbackForm({
   };
 
   const inputClass =
-    "w-full rounded-sm border border-archive-zinc-200 bg-white px-3 py-2.5 text-sm text-archive-zinc-900 placeholder:text-archive-zinc-400 focus:border-archive-zinc-400 focus:outline-none dark:border-archive-zinc-800 dark:bg-archive-zinc-950 dark:text-white dark:placeholder:text-archive-zinc-500 dark:focus:border-archive-zinc-600";
+    "w-full rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 type-body text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none";
   const labelClass =
-    "mb-2 block font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-archive-zinc-400";
+    "mb-2 block type-sm font-semibold text-[var(--text-secondary)]";
 
   return (
     <div
@@ -96,8 +96,8 @@ export default function FeedbackForm({
       onClick={onClose}
     >
       <div
-        className={`relative w-full rounded-sm border border-archive-zinc-200 bg-white shadow-2xl animate-hero-enter dark:border-archive-zinc-800 dark:bg-archive-zinc-950 ${
-          status === "done" ? "max-w-[360px] p-6" : "max-w-md p-6"
+        className={`relative w-full surface-panel rounded-sm shadow-2xl p-6 sm:p-7 ${
+          status === "done" ? "max-w-[380px]" : "max-w-md"
         }`}
         onClick={(event) => event.stopPropagation()}
         role="dialog"
@@ -108,7 +108,7 @@ export default function FeedbackForm({
           type="button"
           onClick={onClose}
           aria-label="닫기"
-          className="absolute right-4 top-4 text-archive-zinc-400 transition-colors hover:text-archive-zinc-950 dark:hover:text-white"
+          className="absolute right-4 top-4 text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M18 6 6 18" />
@@ -118,19 +118,19 @@ export default function FeedbackForm({
 
         {status === "done" ? (
           <div className="text-center">
-            <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-hero-red-500">
-              Sent
-            </p>
-            <h2 className="mb-2 text-lg font-black tracking-tight text-archive-zinc-950 dark:text-white">
-              잘 받았습니다
+            <h2
+              id="feedback-title"
+              className="mb-2 type-body font-extrabold text-[var(--text-primary)]"
+            >
+              피드백을 잘 받았습니다
             </h2>
-            <p className="mb-5 text-sm leading-relaxed text-archive-zinc-500 dark:text-archive-zinc-400">
+            <p className="mb-6 type-sm text-[var(--text-secondary)]">
               의견 남겨주셔서 감사합니다. 참고해서 살펴보겠습니다.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-sm bg-archive-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-hero-red-500 dark:bg-white dark:text-archive-zinc-950 dark:hover:bg-hero-red-500 dark:hover:text-white"
+              className="w-full rounded-sm bg-[var(--text-primary)] px-4 py-2.5 type-sm font-bold text-[var(--bg-canvas)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-white"
             >
               닫기
             </button>
@@ -139,29 +139,34 @@ export default function FeedbackForm({
           <form onSubmit={handleSubmit}>
             <h2
               id="feedback-title"
-              className="mb-1 text-lg font-black tracking-tight text-archive-zinc-950 dark:text-white"
+              className="mb-1 type-body font-extrabold text-[var(--text-primary)]"
             >
               피드백 보내기
             </h2>
-            <p className="mb-6 text-xs leading-relaxed text-archive-zinc-500 dark:text-archive-zinc-400">
+            <p className="mb-6 type-sm text-[var(--text-muted)]">
               불편한 점이나 개선사항을 알려주시면 반영하겠습니다.
             </p>
 
             <div className="mb-5">
               <span className={labelClass}>유형</span>
-              <div className="flex flex-wrap gap-1.5">
+              <div
+                role="tablist"
+                aria-label="피드백 유형"
+                className="inline-flex rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1"
+              >
                 {TYPES.map((option) => {
                   const isActive = type === option;
                   return (
                     <button
                       key={option}
                       type="button"
+                      role="tab"
+                      aria-selected={isActive}
                       onClick={() => setType(option)}
-                      aria-pressed={isActive}
-                      className={`rounded-sm px-3 py-1.5 text-[11px] font-bold tracking-tight transition-colors ${
+                      className={`rounded-[3px] px-4 py-1.5 type-sm font-semibold transition-[background-color,color] duration-150 ${
                         isActive
-                          ? "bg-archive-zinc-950 text-white dark:bg-white dark:text-archive-zinc-950"
-                          : "bg-white text-archive-zinc-500 ring-1 ring-archive-zinc-200 hover:text-archive-zinc-950 dark:bg-archive-zinc-950 dark:text-archive-zinc-400 dark:ring-archive-zinc-800 dark:hover:text-white"
+                          ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       {option}
@@ -180,12 +185,12 @@ export default function FeedbackForm({
                 ref={textareaRef}
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-                rows={5}
+                rows={4}
                 maxLength={MAX_MESSAGE}
                 placeholder="불편했던 점이나 개선 아이디어를 편하게 적어주세요."
-                className={`${inputClass} resize-none leading-relaxed`}
+                className={`${inputClass} resize-none`}
               />
-              <p className="mt-1 text-right font-mono text-[10px] text-archive-zinc-400">
+              <p className="mt-1 text-right type-sm tabular-nums text-[var(--text-muted)]">
                 {message.length} / {MAX_MESSAGE}
               </p>
             </div>
@@ -205,23 +210,23 @@ export default function FeedbackForm({
             </div>
 
             {error ? (
-              <p className="mb-4 text-xs font-medium text-hero-red-500">{error}</p>
+              <p className="mb-4 type-sm font-semibold text-[var(--accent)]">{error}</p>
             ) : null}
 
             <div className="flex gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 rounded-sm border border-archive-zinc-300 px-4 py-2.5 text-sm font-medium text-archive-zinc-700 transition-colors hover:border-archive-zinc-400 hover:text-archive-zinc-950 dark:border-archive-zinc-700 dark:text-archive-zinc-300 dark:hover:border-archive-zinc-600 dark:hover:text-white"
+                className="flex-1 rounded-sm border border-[var(--border-hairline)] px-4 py-2.5 type-sm font-semibold text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               >
                 취소
               </button>
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="flex-1 rounded-sm bg-archive-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-hero-red-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-archive-zinc-950 dark:hover:bg-hero-red-500 dark:hover:text-white"
+                className="flex-1 rounded-sm bg-[var(--accent)] px-4 py-2.5 type-sm font-bold text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {status === "sending" ? "보내는 중…" : "보내기"}
+                {status === "sending" ? "보내는 중..." : "보내기"}
               </button>
             </div>
           </form>

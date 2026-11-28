@@ -22,33 +22,72 @@ const navItems: NavItem[] = [
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const navRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  const isHomeHero = pathname === "/";
+  const overHero = isHomeHero && !scrolled && !isMenuOpen;
 
   useEffect(() => {
     setMounted(true);
+
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+
     const handleClickOutside = (event: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setIsMenuOpen(false);
       }
     };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   return (
-    <nav className="relative pointer-events-auto transition-all duration-300" ref={navRef}>
-      <div className="flex items-center gap-2 glass px-2.5 py-1.5 rounded-sm ring-1 ring-black/5 dark:ring-white/10">
-        <div className="flex items-center gap-1 sm:gap-2 px-1">
-          <Link href="/" className="inline-flex items-center min-w-0 px-3 py-1.5">
-            <p className="text-xs font-black tracking-tighter text-archive-zinc-950 dark:text-white">
+    <header
+      ref={navRef}
+      className={`fixed inset-x-0 top-0 z-[100] transition-[background-color,border-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        overHero
+          ? "bg-transparent border-b border-transparent text-white"
+          : "bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--border-hairline)] text-[var(--text-primary)]"
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-6 sm:px-10">
+        <div className="flex items-center gap-8 min-w-0">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-sm"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-block h-5 w-1.5 -skew-x-12 bg-[var(--accent)]"
+            />
+            <span className="text-xl font-black tracking-[-0.04em] leading-none">
               PATCHLOG
-            </p>
+            </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-0.5">
+          <nav aria-label="주요 메뉴" className="hidden md:flex items-center gap-1">
             {navItems.map((item) => {
-              const isActive = pathname === item.href;
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : !item.blank && pathname.startsWith(item.href);
+
               return (
                 <Link
                   key={item.href}
@@ -56,40 +95,49 @@ export function Navbar() {
                   target={item.blank ? "_blank" : "_self"}
                   rel={item.blank ? "noopener noreferrer" : undefined}
                   prefetch={item.href === "/patch" ? false : undefined}
-                  className={`px-4 py-2 text-[11px] font-bold tracking-tight rounded-sm transition-colors ${
-                    isActive
-                      ? "text-archive-zinc-950 dark:text-white bg-black/[0.04] dark:bg-white/[0.06]"
-                      : "text-archive-zinc-500 dark:text-archive-zinc-400 hover:text-archive-zinc-950 dark:hover:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.03]"
+                  className={`relative px-3.5 py-2 type-sm font-semibold whitespace-nowrap rounded-sm transition-[color,background-color] duration-150 ${
+                    overHero
+                      ? isActive
+                        ? "text-white bg-white/12"
+                        : "text-white/80 hover:text-white hover:bg-white/10"
+                      : isActive
+                        ? "text-[var(--text-primary)] bg-[var(--bg-subtle)]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]/70"
                   }`}
                 >
                   {item.name}
                 </Link>
               );
             })}
-          </div>
+          </nav>
         </div>
 
-        <div className="h-4 w-px bg-archive-zinc-200 dark:bg-archive-zinc-800 mx-1 hidden sm:block" />
-
-        <div className="flex items-center gap-1 sm:gap-1.5 px-1">
-          <ThemeToggle />
+        <div className="flex items-center gap-2 shrink-0">
+          <ThemeToggle overHero={overHero} />
 
           {mounted ? (
-            <div className="min-w-[70px] flex items-center justify-center">
+            <div className="flex items-center">
               <SignedOut>
                 <SignInButton mode="modal">
-                  <button className="h-8 px-4 text-[10px] font-black tracking-widest uppercase text-white bg-hero-red-500 hover:bg-hero-red-600 rounded-sm transition-all active:scale-95">
-                    Login
+                  <button
+                    type="button"
+                    className={`h-9 px-4 type-sm font-bold rounded-sm transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
+                      overHero
+                        ? "bg-white text-[#111318] hover:bg-[var(--accent)] hover:text-white"
+                        : "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
+                    }`}
+                  >
+                    로그인
                   </button>
                 </SignInButton>
               </SignedOut>
               <SignedIn>
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-archive-zinc-100 dark:bg-archive-zinc-800 ring-1 ring-black/5 dark:ring-white/10">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
                   <UserButton
                     afterSignOutUrl="/"
                     appearance={{
                       elements: {
-                        avatarBox: "h-6 w-6",
+                        avatarBox: "h-7 w-7",
                         userButtonTrigger: "rounded-full focus:shadow-none focus-visible:ring-0",
                       },
                     }}
@@ -98,52 +146,66 @@ export function Navbar() {
               </SignedIn>
             </div>
           ) : (
-            <div className="h-8 min-w-[70px] rounded-sm bg-archive-zinc-100 dark:bg-archive-zinc-800 animate-pulse" />
+            <div className="h-9 w-[72px] rounded-sm bg-white/10" />
           )}
 
-          <div className="relative md:hidden flex items-center">
+          <div className="md:hidden flex items-center">
             <button
               type="button"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-sm text-archive-zinc-500 hover:text-archive-zinc-950 dark:hover:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-all"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-sm transition-[background-color,color] duration-150 ${
+                overHero
+                  ? "text-white hover:bg-white/12"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              }`}
+              aria-expanded={isMenuOpen}
               aria-label={isMenuOpen ? "메뉴 닫기" : "메뉴 열기"}
             >
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {isMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
                 ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 12h16M4 18h16" />
                 )}
               </svg>
             </button>
-
-            {isMenuOpen && (
-              <div className="absolute right-0 top-full mt-3 w-32 glass p-1.5 rounded-sm ring-1 ring-black/5 dark:ring-white/10 z-[110] animate-slide-up">
-                {navItems.map((item) => {
-                  const isActive = pathname === item.href;
-                  return (
-                    <Link
-                      key={`${item.href}-mobile`}
-                      href={item.href}
-                      target={item.blank ? "_blank" : "_self"}
-                      rel={item.blank ? "noopener noreferrer" : undefined}
-                      prefetch={item.href === "/patch" ? false : undefined}
-                      className={`flex w-full items-center px-3 py-1.5 rounded-sm text-[11px] font-bold transition-colors ${
-                        isActive
-                          ? "bg-archive-zinc-950 text-white dark:bg-white dark:text-archive-zinc-950"
-                          : "text-archive-zinc-600 dark:text-archive-zinc-400 hover:bg-black/[0.03] dark:hover:bg-white/[0.03]"
-                      }`}
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      <span>{item.name}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </div>
       </div>
-    </nav>
+
+      {isMenuOpen && (
+        <nav
+          aria-label="모바일 메뉴"
+          className="md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-3"
+        >
+          <div className="flex flex-col gap-1">
+            {navItems.map((item) => {
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : !item.blank && pathname.startsWith(item.href);
+
+              return (
+                <Link
+                  key={`${item.href}-mobile`}
+                  href={item.href}
+                  target={item.blank ? "_blank" : "_self"}
+                  rel={item.blank ? "noopener noreferrer" : undefined}
+                  prefetch={item.href === "/patch" ? false : undefined}
+                  className={`flex w-full items-center px-3 py-2.5 rounded-sm type-sm font-semibold transition-[background-color,color] duration-150 ${
+                    isActive
+                      ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                  }`}
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {item.name}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </header>
   );
 }

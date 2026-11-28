@@ -15,7 +15,7 @@ import { formatDateKST } from "../../utils/dateFormatter";
 
 const CommentSection = dynamic(() => import("../../components/CommentSection"), {
   loading: () => (
-    <div className="h-32 animate-pulse rounded-sm bg-archive-zinc-100 dark:bg-archive-zinc-800" />
+    <div className="h-32 animate-pulse rounded-sm bg-[var(--bg-subtle)]" />
   ),
   ssr: false,
 });
@@ -71,34 +71,36 @@ export default function PatchDetailClient({
   }, [patchDetail.id, patchDetail.view_count]);
 
   return (
-    <div className="pb-20">
-      <div className="relative mx-auto w-full max-w-[900px] px-6">
-        <header className="mb-10 animate-hero-enter">
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tighter leading-[1.05] text-archive-zinc-950 dark:text-white mb-6">
+    <div className="pt-24 pb-20">
+      <div className="mx-auto w-full max-w-[820px] px-6 sm:px-10">
+        <header className="pb-8 border-b border-[var(--border-hairline)]">
+          <h1 className="text-[clamp(1.875rem,3.8vw,2.875rem)] font-black tracking-[-0.035em] leading-[1.12] text-[var(--text-primary)] break-keep">
             {replaceEnglishTitles(patchDetail.title)}
           </h1>
 
-          <div className="flex items-center gap-4 font-mono text-xs text-archive-zinc-400">
-            <span className="uppercase tracking-widest">Recorded on</span>
-            <span className="h-px w-8 bg-archive-zinc-200 dark:bg-archive-zinc-800" />
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 type-sm tabular-nums text-[var(--text-muted)]">
             <time>
-              {formatDateKST(patchDetail.published_at, {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
+              게시일{" "}
+              <span className="font-semibold text-[var(--text-primary)]">
+                {formatDateKST(patchDetail.published_at, {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </span>
             </time>
-          </div>
-
-          <div className="flex items-center gap-4 font-mono text-xs text-archive-zinc-400 mt-4">
-            <span className="uppercase tracking-widest">Views</span>
-            <span className="h-px w-8 bg-archive-zinc-200 dark:bg-archive-zinc-800" />
-            <span className="text-archive-zinc-950 dark:text-white font-bold tabular-nums">{viewCount !== null ? viewCount.toLocaleString("ko-KR") : "-"}</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              조회수{" "}
+              <span className="font-semibold text-[var(--text-primary)]">
+                {viewCount !== null ? viewCount.toLocaleString("ko-KR") : "-"}
+              </span>
+            </span>
           </div>
         </header>
 
-        <article className="border-t border-b border-archive-zinc-200 dark:border-archive-zinc-800 py-8 sm:py-12 mb-10 animate-hero-enter [animation-delay:100ms]">
-          <div className="patch-content prose prose-zinc dark:prose-invert max-w-none prose-h1:text-2xl prose-h1:font-black prose-h2:text-xl prose-h2:font-black prose-p:leading-relaxed prose-li:leading-relaxed prose-strong:text-hero-red-500 dark:prose-strong:text-hero-red-400">
+        <article className="py-10 sm:py-12 border-b border-[var(--border-hairline)]">
+          <div className="patch-content prose prose-zinc dark:prose-invert max-w-none prose-h1:text-2xl prose-h1:font-black prose-h2:text-xl prose-h2:font-black prose-p:leading-relaxed prose-li:leading-relaxed prose-strong:text-[var(--accent)]">
             {patchDetail.translated_ko ? (
               <div
                 dangerouslySetInnerHTML={{
@@ -113,91 +115,104 @@ export default function PatchDetailClient({
                 }}
               />
             ) : (
-              <div className="flex flex-col items-center justify-center py-24 text-center">
-                <div className="relative mb-8 h-16 w-16">
-                  <div className="absolute inset-0 rounded-full border-4 border-archive-zinc-100 dark:border-archive-zinc-800" />
-                  <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-hero-red-500" />
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <div className="relative mb-6 h-12 w-12">
+                  <div className="absolute inset-0 rounded-full border-4 border-[var(--border-hairline)]" />
+                  <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-[var(--accent)]" />
                 </div>
-                <h3 className="text-xl font-black mb-2">ARCHIVE IN PROGRESS</h3>
-                <p className="max-w-xs mx-auto text-sm text-archive-zinc-500 leading-relaxed">
-                  데이터베이스 동기화가 진행 중입니다. 잠시만 기다려 주십시오.
+                <h2 className="type-body font-bold text-[var(--text-primary)] mb-2">
+                  번역을 준비하고 있습니다
+                </h2>
+                <p className="max-w-xs mx-auto type-sm text-[var(--text-muted)]">
+                  패치노트 번역이 완료되면 이 페이지에 바로 반영됩니다.
                 </p>
               </div>
             )}
           </div>
 
-          <div className="mt-20 pt-10 border-t border-archive-zinc-200 dark:border-archive-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="mt-16 pt-8 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <Link
               href="/patch"
               prefetch={false}
-              className="group flex items-center gap-2 text-xs font-black tracking-widest uppercase text-archive-zinc-500 hover:text-archive-zinc-950 dark:hover:text-white transition-colors"
+              className="group inline-flex items-center gap-2 type-sm font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150"
             >
-              <svg className="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" />
+              <svg
+                className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-1"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
               </svg>
-              <span>RETURN TO DIRECTORY</span>
+              <span>패치노트 목록으로</span>
             </Link>
-            <button
-              onClick={() => window.open(patchDetail.url, "_blank")}
-              className="px-6 py-3 bg-archive-zinc-950 dark:bg-white text-white dark:text-archive-zinc-950 text-xs font-black tracking-widest uppercase rounded-sm transition-colors"
+
+            <a
+              href={patchDetail.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--text-primary)] text-[var(--bg-canvas)] type-sm font-bold rounded-sm hover:bg-[var(--accent)] hover:text-white transition-colors duration-150"
             >
-              VIEW RAW DATA SOURCE
-            </button>
+              <span>영문 원문 보기</span>
+            </a>
           </div>
         </article>
 
-        {/* Navigation */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-px mb-10 border border-archive-zinc-200 dark:border-archive-zinc-800 bg-archive-zinc-200 dark:bg-archive-zinc-800 animate-hero-enter [animation-delay:200ms]">
+        {/* Prev / Next Navigation */}
+        <nav
+          aria-label="이전 및 다음 패치노트"
+          className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] border-b border-[var(--border-hairline)]"
+        >
           {navigation.newer ? (
             <button
+              type="button"
               onClick={() => router.push(`/patch/${navigation.newer!.id}`)}
-              className="group bg-white dark:bg-archive-zinc-950 p-5 text-left transition-colors hover:bg-archive-zinc-100/70 dark:hover:bg-archive-zinc-900/60"
+              className="group py-6 sm:pr-6 text-left transition-colors duration-150 hover:text-[var(--accent)]"
             >
-              <p className="text-[10px] font-mono font-bold text-archive-zinc-400 mb-2 uppercase tracking-widest">Next record</p>
-              <p className="font-bold text-sm tracking-tight truncate group-hover:text-hero-red-500 transition-colors">
+              <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">다음 패치</p>
+              <p className="type-body font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] truncate transition-colors duration-150">
                 {replaceEnglishTitles(navigation.newer.title)}
               </p>
             </button>
           ) : (
-            <div className="bg-white dark:bg-archive-zinc-950 p-5 opacity-50">
-              <p className="text-[10px] font-mono font-bold text-archive-zinc-400 mb-2 uppercase tracking-widest">Latest record</p>
-              <p className="font-bold text-sm tracking-tight">No newer updates available.</p>
+            <div className="py-6 sm:pr-6 opacity-50">
+              <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">최신 패치</p>
+              <p className="type-body text-[var(--text-muted)]">더 최신 패치노트가 없습니다.</p>
             </div>
           )}
 
           {navigation.older ? (
             <button
+              type="button"
               onClick={() => router.push(`/patch/${navigation.older!.id}`)}
-              className="group bg-white dark:bg-archive-zinc-950 p-5 text-left transition-colors hover:bg-archive-zinc-100/70 dark:hover:bg-archive-zinc-900/60"
+              className="group py-6 sm:pl-6 text-left transition-colors duration-150 hover:text-[var(--accent)]"
             >
-              <p className="text-[10px] font-mono font-bold text-archive-zinc-400 mb-2 uppercase tracking-widest">Previous record</p>
-              <p className="font-bold text-sm tracking-tight truncate group-hover:text-hero-red-500 transition-colors">
+              <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">이전 패치</p>
+              <p className="type-body font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] truncate transition-colors duration-150">
                 {replaceEnglishTitles(navigation.older.title)}
               </p>
             </button>
           ) : (
-            <div className="bg-white dark:bg-archive-zinc-950 p-5 opacity-50">
-              <p className="text-[10px] font-mono font-bold text-archive-zinc-400 mb-2 uppercase tracking-widest">Oldest record</p>
-              <p className="font-bold text-sm tracking-tight">No older updates available.</p>
+            <div className="py-6 sm:pl-6 opacity-50">
+              <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">가장 오래된 패치</p>
+              <p className="type-body text-[var(--text-muted)]">더 이전 패치노트가 없습니다.</p>
             </div>
           )}
-        </div>
+        </nav>
 
         {/* Comments Section */}
-        <section id="comments" className="border-t border-b border-archive-zinc-200 dark:border-archive-zinc-800 py-8 animate-hero-enter [animation-delay:300ms]">
-          <div className="flex items-center gap-3 mb-8">
-            <span className="h-2 w-2 rounded-full bg-hero-red-500" />
-            <h3 className="text-lg font-black tracking-tighter uppercase">ARCHIVE DISCUSSION</h3>
-          </div>
+        <section id="comments" className="pt-10">
           <ErrorBoundary
             fallback={
-              <div className="py-12 text-center text-archive-zinc-500">
-                <p className="mb-6 font-bold uppercase tracking-widest text-xs">Synchronization Error</p>
+              <div className="py-10 text-center text-[var(--text-muted)]">
+                <p className="mb-4 type-sm font-semibold">댓글을 불러오는 중 오류가 발생했습니다.</p>
                 <button
+                  type="button"
                   onClick={() => window.location.reload()}
-                  className="px-6 py-3 glass rounded-sm text-xs font-black uppercase tracking-widest hover:bg-archive-zinc-100 transition-colors"
+                  className="px-5 py-2.5 surface-panel rounded-sm type-sm font-semibold text-[var(--text-primary)]"
                 >
-                  RETRY SYNC
+                  다시 시도
                 </button>
               </div>
             }

@@ -55,54 +55,36 @@ export default async function TierListPage() {
   const { tiers, updatedAt } = await getTierList();
   const totalHeroes = tiers.reduce((sum, tier) => sum + tier.heroes.length, 0);
 
-  const stats = [
-    { label: "HEROES", value: String(totalHeroes) },
-    { label: "TIERS", value: String(tiers.length) },
-    { label: "UPDATED", value: updatedAt.replace(/-/g, ".") },
-  ];
-
   return (
-    <div className="px-6 pb-16 pt-10 sm:px-10 lg:px-20">
-      <div className="mx-auto max-w-[1200px]">
-        <header className="mb-10">
-          <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-hero-red-500 animate-hero-enter">
-            Tier Index
-          </p>
-          <h1 className="text-4xl font-black tracking-tighter leading-[1.05] sm:text-5xl animate-hero-enter [animation-delay:100ms]">
-            마블 라이벌즈
-            <br />
-            티어 리스트
-          </h1>
-          <p className="mt-6 max-w-xl text-sm leading-relaxed text-archive-zinc-600 dark:text-archive-zinc-400 animate-hero-enter [animation-delay:200ms]">
-            승률과 픽률로 정리한 영웅 순위입니다.
-            <br />
-            역할별로 걸러서 지금 메타에 바로 쓸 수 있는 픽을 확인하세요.
+    <div className="pt-24 pb-20">
+      <div className="mx-auto max-w-[1200px] px-6 sm:px-10">
+        <header className="pb-8 mb-8 border-b border-[var(--border-hairline)] flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-none text-[var(--text-primary)]">
+              MARVEL RIVALS
+              <br />
+              <span className="text-[var(--text-muted)]">TIER LIST</span>
+            </h1>
+            <p className="mt-4 max-w-[56ch] type-body text-[var(--text-secondary)] break-keep">
+              승률과 픽률로 정리한 영웅 순위입니다. 역할별로 걸러 지금 메타에 강한 픽을 확인하세요.
+            </p>
+          </div>
+          <p className="type-sm font-semibold tabular-nums text-[var(--text-muted)] shrink-0">
+            총 <span className="text-[var(--text-primary)]">{totalHeroes}명</span> · 기준일{" "}
+            <span className="text-[var(--text-primary)]">{updatedAt.replace(/-/g, ".")}</span>
           </p>
         </header>
 
-        <section className="mb-8 grid grid-cols-1 divide-y divide-archive-zinc-200 border-y border-archive-zinc-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-archive-zinc-800 dark:border-archive-zinc-800">
-          {stats.map((stat) => (
-            <div key={stat.label} className="py-5 sm:px-6 sm:first:pl-0">
-              <p className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-archive-zinc-400">
-                {stat.label}
-              </p>
-              <p className="text-2xl font-black tracking-tighter text-archive-zinc-950 dark:text-white">
-                {stat.value}
-              </p>
-            </div>
-          ))}
-        </section>
-
         <TierList tiers={tiers} />
 
-        <div className="mt-6 flex justify-end">
-          <p className="text-xs text-archive-zinc-500 dark:text-archive-zinc-400">
-            Powered by{" "}
+        <div className="mt-8 flex justify-end">
+          <p className="type-sm text-[var(--text-muted)]">
+            데이터 출처:{" "}
             <a
               href={TIER_SOURCE_URL}
               target="_blank"
-              rel="noopener"
-              className="font-bold text-hero-red-500 underline-offset-4 hover:underline"
+              rel="noopener noreferrer"
+              className="font-bold text-[var(--accent)] underline-offset-4 hover:underline"
             >
               MetaBot.GG
             </a>

@@ -27,32 +27,27 @@ interface CommentSectionProps {
   patchLogId: string;
 }
 
-// 댓글을 부모-자식 관계로 구조화하는 함수
 const organizeComments = (comments: Comment[]): Comment[] => {
   const commentMap = new Map<string, Comment>();
   const rootComments: Comment[] = [];
-  // 모든 댓글을 맵에 저장하고 replies 배열 초기화
+
   comments.forEach((comment) => {
     commentMap.set(comment.id, { ...comment, replies: [] });
   });
 
-  // 부모-자식 관계 설정
   comments.forEach((comment) => {
     const commentWithReplies = commentMap.get(comment.id)!;
 
     if (comment.parent_comment_id) {
-      // 대댓글인 경우 부모 댓글의 replies에 추가
       const parent = commentMap.get(comment.parent_comment_id);
       if (parent) {
         parent.replies!.push(commentWithReplies);
       }
     } else {
-      // 최상위 댓글인 경우 rootComments에 추가
       rootComments.push(commentWithReplies);
     }
   });
 
-  // 대댓글을 생성일시순으로 정렬
   rootComments.forEach((comment) => {
     comment.replies!.sort(
       (a, b) =>
@@ -63,7 +58,6 @@ const organizeComments = (comments: Comment[]): Comment[] => {
   return rootComments;
 };
 
-// 전체 댓글 개수를 계산하는 함수 (최상위 댓글 + 대댓글)
 const getTotalCommentCount = (organizedComments: Comment[]): number => {
   return organizedComments.reduce((total, comment) => {
     return total + 1 + (comment.replies?.length || 0);
@@ -128,7 +122,6 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
     }
 
     setSubmitting(true);
-    setFeedback(null);
     setFeedback(null);
 
     try {
@@ -229,7 +222,6 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        // 댓글 목록에서 수정된 댓글 업데이트
         const updatedComments = comments.map((comment) =>
           comment.id === commentId ? data.data : comment
         );
@@ -273,7 +265,6 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        // 댓글 목록에서 삭제된 댓글 제거
         const updatedComments = comments.filter(
           (comment) => comment.id !== commentId
         );
@@ -311,33 +302,28 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
   };
 
   const renderUserAvatar = (
-    user: Comment["user"],
+    commentUser: Comment["user"],
     size: "small" | "medium" = "medium"
   ) => {
-    const sizeClasses = size === "small" ? "w-6 h-6" : "w-8 h-8";
-    const textSizeClasses = size === "small" ? "text-xs" : "text-sm";
+    const sizeClasses = size === "small" ? "w-7 h-7" : "w-9 h-9";
 
-    if (user.profile_image_url) {
+    if (commentUser.profile_image_url) {
       return (
         <img
-          src={user.profile_image_url}
-          alt={getDisplayName({ user } as Comment)}
-          className={`${sizeClasses} rounded-full object-cover border-2 border-white dark:border-gray-700`}
+          src={commentUser.profile_image_url}
+          alt={getDisplayName({ user: commentUser } as Comment)}
+          className={`${sizeClasses} rounded-full object-cover border border-[var(--border-hairline)]`}
         />
       );
     }
 
-    // 프로필 이미지가 없는 경우 기본 아바타
-    const displayName = getDisplayName({ user } as Comment);
-    const bgColorClass = size === "small" ? "bg-slate-100 dark:bg-gray-700" : "bg-blue-100 dark:bg-blue-900";
-    const textColorClass =
-      size === "small" ? "text-slate-600 dark:text-gray-300" : "text-blue-600 dark:text-blue-400";
+    const displayName = getDisplayName({ user: commentUser } as Comment);
 
     return (
       <div
-        className={`${sizeClasses} ${bgColorClass} rounded-full flex items-center justify-center`}
+        className={`${sizeClasses} bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-full flex items-center justify-center`}
       >
-        <span className={`${textSizeClasses} font-medium ${textColorClass}`}>
+        <span className="type-sm font-bold text-[var(--text-secondary)]">
           {displayName.charAt(0).toUpperCase()}
         </span>
       </div>
@@ -350,14 +336,12 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
 
     return parts.map((part, index) => {
       if (index % 2 === 1) {
-        // 멘션 부분
         return (
-          <span key={index} className="text-blue-600 dark:text-blue-400 font-medium">
+          <span key={index} className="text-[var(--semantic-buff)] font-semibold">
             @{part}
           </span>
         );
       }
-      // 일반 텍스트 부분 - 줄바꿈 처리
       return part.split("\n").map((line, lineIndex, lines) => (
         <span key={`${index}-${lineIndex}`}>
           {line}
@@ -369,32 +353,27 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
 
   if (loading) {
     return (
-      <div>
-        <div className="animate-pulse">
-          <div className="h-4 bg-slate-200 dark:bg-gray-700 rounded w-1/4 mb-4"></div>
-          <div className="space-y-3">
-            <div className="h-4 bg-slate-200 dark:bg-gray-700 rounded"></div>
-            <div className="h-4 bg-slate-200 dark:bg-gray-700 rounded w-3/4"></div>
-          </div>
-        </div>
+      <div className="animate-pulse space-y-3">
+        <div className="h-5 bg-[var(--bg-subtle)] rounded w-32" />
+        <div className="h-20 bg-[var(--bg-subtle)] rounded" />
       </div>
     );
   }
 
   return (
     <div>
-      <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-6">
-        커뮤니티 ({getTotalCommentCount(organizedComments)})
-      </h3>
+      <h2 className="type-heading font-black text-[var(--text-primary)] mb-6 tabular-nums">
+        댓글 {getTotalCommentCount(organizedComments)}
+      </h2>
 
       {feedback ? (
         <div
-          className={`mb-4 rounded-sm border px-3 py-2 text-sm ${
+          className={`mb-5 rounded-sm border px-4 py-3 type-sm ${
             feedback.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+              ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
               : feedback.type === "error"
-                ? "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
-                : "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300"
+                ? "border-red-300 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+                : "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
           }`}
           role="status"
           aria-live="polite"
@@ -403,7 +382,6 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
         </div>
       ) : null}
 
-      {/* 댓글 작성 폼 */}
       {isSignedIn ? (
         <form onSubmit={handleSubmitComment} className="mb-8">
           <div className="space-y-3">
@@ -412,311 +390,248 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="패치에 대한 의견을 남겨보세요."
               aria-label="댓글 내용 입력"
-              className="w-full p-3 border border-slate-300 dark:border-gray-600 rounded-sm resize-none focus:outline-none focus:ring-1 focus:ring-slate-300 dark:focus:ring-gray-500 focus:border-slate-300 dark:focus:border-gray-500 bg-white dark:bg-gray-800 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-gray-400"
+              className="w-full p-3.5 border border-[var(--border-hairline)] rounded-sm resize-none focus:outline-none focus:border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] type-body"
               rows={3}
             />
             <div className="flex justify-end">
               <button
                 type="submit"
                 disabled={!newComment.trim() || submitting}
-                className="px-3 py-1.5 bg-slate-600 dark:bg-gray-700 text-white rounded text-sm hover:bg-slate-700 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-5 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-sm type-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150"
               >
-                {submitting ? "작성 중..." : "작성하기"}
+                {submitting ? "작성 중..." : "댓글 남기기"}
               </button>
             </div>
           </div>
         </form>
       ) : (
-        <div className="text-center py-10 bg-archive-zinc-100/50 dark:bg-archive-zinc-900/50 border border-archive-zinc-200 dark:border-archive-zinc-800 rounded-sm mb-8">
-          <p className="text-archive-zinc-600 dark:text-archive-zinc-400 mb-4 font-bold">
-            로그인하고 커뮤니티에 참여해보세요!
+        <div className="py-8 px-6 border border-[var(--border-hairline)] bg-[var(--bg-surface)] rounded-sm mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <p className="type-body font-semibold text-[var(--text-secondary)]">
+            로그인하고 패치에 대한 의견을 남겨보세요.
           </p>
           <SignInButton mode="modal">
-            <button className="px-8 py-2.5 bg-hero-red-500 hover:bg-hero-red-600 text-white rounded-sm text-xs font-black tracking-widest uppercase transition-colors">
-              Login to Comment
+            <button
+              type="button"
+              className="px-5 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-sm type-sm font-bold shrink-0 transition-colors duration-150"
+            >
+              로그인하고 댓글 남기기
             </button>
           </SignInButton>
         </div>
       )}
 
-      {/* 댓글 목록 */}
-      <div className="space-y-4">
+      <div className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
         {organizedComments.length === 0 ? (
-          <div className="text-center py-8 text-slate-500 dark:text-gray-400">
-            아직 댓글이 없습니다. 첫 번째 댓글을 남겨보세요!
+          <div className="py-10 text-center type-body text-[var(--text-muted)]">
+            아직 댓글이 없습니다. 첫 번째 의견을 남겨보세요.
           </div>
         ) : (
           organizedComments.map((comment) => (
-            <div key={comment.id} className="space-y-3">
-              {/* 최상위 댓글 */}
-              <div className="flex space-x-3">
-                <div className="flex-shrink-0">
-                  {renderUserAvatar(comment.user, "medium")}
-                </div>
+            <div key={comment.id} className="py-6 space-y-4">
+              <div className="flex gap-3.5">
+                <div className="shrink-0">{renderUserAvatar(comment.user, "medium")}</div>
                 <div className="flex-1 min-w-0">
-                  <div className="bg-slate-50 dark:bg-gray-800 rounded-sm p-3">
-                    <div className="flex items-center space-x-2 mb-1">
-                      <span className="text-sm font-medium text-slate-900 dark:text-white">
-                        {getDisplayName(comment)}
-                      </span>
-                      <span className="text-xs text-slate-500 dark:text-gray-400">
-                        {format(
-                          new Date(comment.created_at),
-                          "yyyy년 MM월 dd일 HH:mm",
-                          {
-                            locale: ko,
-                          }
-                        )}
-                      </span>
-                    </div>
-                    {/* 댓글 내용 또는 수정 폼 */}
-                    {editingComment === comment.id ? (
-                      <div className="mb-2">
-                        <textarea
-                          value={editContent}
-                          onChange={(e) => setEditContent(e.target.value)}
-                          aria-label="댓글 수정 내용 입력"
-                          className="w-full p-2 text-sm border border-slate-300 dark:border-gray-600 rounded-sm resize-none focus:outline-none focus:ring-1 focus:ring-slate-300 dark:focus:ring-gray-500 focus:border-slate-300 dark:focus:border-gray-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white"
-                          rows={3}
-                        />
-                        <div className="mt-2 flex justify-end space-x-2">
-                          <button
-                            onClick={() => {
-                              setEditingComment(null);
-                              setEditContent("");
-                            }}
-                            className="px-3 py-1.5 text-xs text-slate-600 dark:text-gray-300 hover:text-slate-800 dark:hover:text-white"
-                          >
-                            취소
-                          </button>
-                          <button
-                            onClick={() => handleEditComment(comment.id)}
-                            disabled={!editContent.trim() || submitting}
-                            className="px-3 py-1.5 bg-slate-600 dark:bg-gray-700 text-white rounded text-xs hover:bg-slate-700 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {submitting ? "수정 중..." : "수정하기"}
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-sm text-slate-700 dark:text-gray-200 leading-relaxed mb-2">
-                        {renderContentWithMentions(comment.content)}
-                      </p>
-                    )}
-
-                    {/* 액션 버튼들 */}
-                    <div className="flex items-center space-x-3 text-xs">
-                      {isSignedIn && !editingComment && (
-                        <button
-                          onClick={() =>
-                            setReplyingTo(
-                              replyingTo === comment.id ? null : comment.id
-                            )
-                          }
-                          className="text-slate-500 dark:text-gray-400 hover:text-slate-700 dark:hover:text-gray-200 font-medium"
-                        >
-                          답글
-                        </button>
-                      )}
-
-                      {isOwner(comment) && !editingComment && (
-                        <>
-                          <button
-                            onClick={() => {
-                              setEditingComment(comment.id);
-                              setEditContent(comment.content);
-                            }}
-                            className="text-slate-500 dark:text-gray-400 hover:text-slate-700 dark:hover:text-gray-200 font-medium"
-                          >
-                            수정
-                          </button>
-                          <button
-                            onClick={() => handleDeleteComment(comment.id)}
-                            className={`font-medium ${
-                              pendingDeleteId === comment.id
-                                ? "text-red-700 dark:text-red-300"
-                                : "text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
-                            }`}
-                          >
-                            {pendingDeleteId === comment.id ? "삭제 확인" : "삭제"}
-                          </button>
-                        </>
-                      )}
-                    </div>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1.5">
+                    <span className="type-sm font-bold text-[var(--text-primary)]">
+                      {getDisplayName(comment)}
+                    </span>
+                    <span className="type-sm tabular-nums text-[var(--text-muted)]">
+                      {format(new Date(comment.created_at), "yyyy년 MM월 dd일 HH:mm", {
+                        locale: ko,
+                      })}
+                    </span>
                   </div>
 
-                  {/* 답글 작성 폼 */}
+                  {editingComment === comment.id ? (
+                    <div className="mt-2">
+                      <textarea
+                        value={editContent}
+                        onChange={(e) => setEditContent(e.target.value)}
+                        aria-label="댓글 수정 내용 입력"
+                        className="w-full p-3 type-body border border-[var(--border-hairline)] rounded-sm resize-none focus:outline-none focus:border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                        rows={3}
+                      />
+                      <div className="mt-2 flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingComment(null);
+                            setEditContent("");
+                          }}
+                          className="px-3.5 py-1.5 type-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        >
+                          취소
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEditComment(comment.id)}
+                          disabled={!editContent.trim() || submitting}
+                          className="px-4 py-1.5 bg-[var(--text-primary)] text-[var(--bg-canvas)] rounded-sm type-sm font-bold disabled:opacity-50"
+                        >
+                          {submitting ? "수정 중..." : "저장"}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="type-body text-[var(--text-secondary)] max-w-[65ch]">
+                      {renderContentWithMentions(comment.content)}
+                    </p>
+                  )}
+
+                  <div className="mt-2.5 flex items-center gap-4 type-sm">
+                    {isSignedIn && !editingComment && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setReplyingTo(replyingTo === comment.id ? null : comment.id)
+                        }
+                        className="font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      >
+                        답글
+                      </button>
+                    )}
+
+                    {isOwner(comment) && !editingComment && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingComment(comment.id);
+                            setEditContent(comment.content);
+                          }}
+                          className="font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        >
+                          수정
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteComment(comment.id)}
+                          className="font-semibold text-[var(--accent)] hover:underline"
+                        >
+                          {pendingDeleteId === comment.id ? "삭제 확인" : "삭제"}
+                        </button>
+                      </>
+                    )}
+                  </div>
+
                   {replyingTo === comment.id && isSignedIn && (
                     <form
                       onSubmit={(e) => handleSubmitReply(e, comment.id)}
-                      className="mt-3 ml-4"
+                      className="mt-4 pl-4 border-l-2 border-[var(--border-hairline)]"
                     >
-                      <div className="flex items-start space-x-2">
-                        <div className="flex-shrink-0">
-                          {user?.imageUrl ? (
-                            <img
-                              src={user.imageUrl}
-                              alt={user.firstName || user.username || "User"}
-                              className="w-6 h-6 rounded-full object-cover border-2 border-white dark:border-gray-700"
-                            />
-                          ) : (
-                            <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
-                              <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                                {user?.firstName?.charAt(0) ||
-                                  user?.username?.charAt(0) ||
-                                  "U"}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <textarea
-                            value={replyContent}
-                            onChange={(e) => setReplyContent(e.target.value)}
-                            placeholder={`@${getDisplayName(comment)} `}
-                            aria-label="답글 내용 입력"
-                            className="w-full p-2 text-sm border border-slate-300 dark:border-gray-600 rounded-sm resize-none focus:outline-none focus:ring-1 focus:ring-slate-300 dark:focus:ring-gray-500 focus:border-slate-300 dark:focus:border-gray-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-gray-400"
-                            rows={2}
-                            onFocus={(e) => {
-                              if (!replyContent) {
-                                setReplyContent(`@${getDisplayName(comment)} `);
-                              }
-                            }}
-                          />
-                          <div className="mt-2 flex justify-end space-x-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setReplyingTo(null);
-                                setReplyContent("");
-                              }}
-                              className="px-3 py-1.5 text-xs text-slate-600 dark:text-gray-300 hover:text-slate-800 dark:hover:text-white"
-                            >
-                              취소
-                            </button>
-                            <button
-                              type="submit"
-                              disabled={!replyContent.trim() || submitting}
-                              className="px-3 py-1.5 bg-slate-600 dark:bg-gray-700 text-white rounded text-xs hover:bg-slate-700 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              {submitting ? "작성 중..." : "작성하기"}
-                            </button>
-                          </div>
-                        </div>
+                      <textarea
+                        value={replyContent}
+                        onChange={(e) => setReplyContent(e.target.value)}
+                        placeholder={`@${getDisplayName(comment)} `}
+                        aria-label="답글 내용 입력"
+                        className="w-full p-3 type-body border border-[var(--border-hairline)] rounded-sm resize-none focus:outline-none focus:border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                        rows={2}
+                        onFocus={() => {
+                          if (!replyContent) {
+                            setReplyContent(`@${getDisplayName(comment)} `);
+                          }
+                        }}
+                      />
+                      <div className="mt-2 flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReplyingTo(null);
+                            setReplyContent("");
+                          }}
+                          className="px-3.5 py-1.5 type-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        >
+                          취소
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={!replyContent.trim() || submitting}
+                          className="px-4 py-1.5 bg-[var(--accent)] text-white rounded-sm type-sm font-bold disabled:opacity-50"
+                        >
+                          {submitting ? "작성 중..." : "답글 등록"}
+                        </button>
                       </div>
                     </form>
                   )}
 
-                  {/* 대댓글 목록 */}
                   {comment.replies && comment.replies.length > 0 && (
-                    <div className="mt-3 ml-4 relative">
-                      {/* 연결선 */}
-                      <div className="absolute left-3 top-0 bottom-0 w-0.5 bg-slate-200 dark:bg-gray-600"></div>
-                      <div className="space-y-3">
-                        {comment.replies.map((reply) => (
-                          <div key={reply.id} className="relative">
-                            {/* 가로 연결선 */}
-                            <div className="absolute left-3 top-3 w-4 h-0.5 bg-slate-200 dark:bg-gray-600"></div>
-                            <div className="flex space-x-3 relative z-10">
-                              <div className="flex-shrink-0">
-                                {renderUserAvatar(reply.user, "small")}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="bg-slate-50 dark:bg-gray-800 rounded-sm p-2">
-                                  <div className="flex items-center space-x-2 mb-1">
-                                    <span className="text-xs font-medium text-slate-900 dark:text-white">
-                                      {getDisplayName(reply)}
-                                    </span>
-                                    <span className="text-xs text-slate-500 dark:text-gray-400">
-                                      {format(
-                                        new Date(reply.created_at),
-                                        "MM월 dd일 HH:mm",
-                                        {
-                                          locale: ko,
-                                        }
-                                      )}
-                                    </span>
-                                  </div>
+                    <div className="mt-4 pl-4 border-l-2 border-[var(--border-hairline)] space-y-4">
+                      {comment.replies.map((reply) => (
+                        <div key={reply.id} className="flex gap-3">
+                          <div className="shrink-0">{renderUserAvatar(reply.user, "small")}</div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 mb-1">
+                              <span className="type-sm font-bold text-[var(--text-primary)]">
+                                {getDisplayName(reply)}
+                              </span>
+                              <span className="type-sm tabular-nums text-[var(--text-muted)]">
+                                {format(new Date(reply.created_at), "MM월 dd일 HH:mm", {
+                                  locale: ko,
+                                })}
+                              </span>
+                            </div>
 
-                                  {/* 대댓글 내용 또는 수정 폼 */}
-                                  {editingComment === reply.id ? (
-                                    <div className="mb-1">
-                                      <textarea
-                                        value={editContent}
-                                        onChange={(e) =>
-                                          setEditContent(e.target.value)
-                                        }
-                                        aria-label="답글 수정 내용 입력"
-                                        className="w-full p-2 text-xs border border-slate-300 dark:border-gray-600 rounded resize-none focus:outline-none focus:ring-1 focus:ring-slate-300 dark:focus:ring-gray-500 focus:border-slate-300 dark:focus:border-gray-500 bg-white dark:bg-gray-700 text-slate-900 dark:text-white"
-                                        rows={2}
-                                      />
-                                      <div className="mt-1 flex justify-end space-x-1">
-                                        <button
-                                          onClick={() => {
-                                            setEditingComment(null);
-                                            setEditContent("");
-                                          }}
-                                          className="px-3 py-1.5 text-xs text-slate-600 dark:text-gray-300 hover:text-slate-800 dark:hover:text-white"
-                                        >
-                                          취소
-                                        </button>
-                                        <button
-                                          onClick={() =>
-                                            handleEditComment(reply.id)
-                                          }
-                                          disabled={
-                                            !editContent.trim() || submitting
-                                          }
-                                          className="px-3 py-1.5 bg-slate-600 dark:bg-gray-700 text-white rounded text-xs hover:bg-slate-700 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                          {submitting
-                                            ? "수정 중..."
-                                            : "수정하기"}
-                                        </button>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <>
-                                      <p className="text-xs text-slate-700 dark:text-gray-200 leading-relaxed mb-1">
-                                        {renderContentWithMentions(
-                                          reply.content
-                                        )}
-                                      </p>
-
-                                      {/* 대댓글 액션 버튼들 */}
-                                      {isOwner(reply) && !editingComment && (
-                                        <div className="flex items-center space-x-2 text-xs">
-                                          <button
-                                            onClick={() => {
-                                              setEditingComment(reply.id);
-                                              setEditContent(reply.content);
-                                            }}
-                                            className="text-slate-400 dark:text-gray-500 hover:text-slate-600 dark:hover:text-gray-300"
-                                          >
-                                            수정
-                                          </button>
-                                          <button
-                                            onClick={() =>
-                                              handleDeleteComment(reply.id)
-                                            }
-                                            className={`${
-                                              pendingDeleteId === reply.id
-                                                ? "text-red-700 dark:text-red-300"
-                                                : "text-red-400 dark:text-red-500 hover:text-red-600 dark:hover:text-red-400"
-                                            }`}
-                                          >
-                                            {pendingDeleteId === reply.id ? "삭제 확인" : "삭제"}
-                                          </button>
-                                        </div>
-                                      )}
-                                    </>
-                                  )}
+                            {editingComment === reply.id ? (
+                              <div className="mt-1.5">
+                                <textarea
+                                  value={editContent}
+                                  onChange={(e) => setEditContent(e.target.value)}
+                                  aria-label="답글 수정 내용 입력"
+                                  className="w-full p-2.5 type-body border border-[var(--border-hairline)] rounded-sm resize-none focus:outline-none focus:border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                                  rows={2}
+                                />
+                                <div className="mt-2 flex justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingComment(null);
+                                      setEditContent("");
+                                    }}
+                                    className="px-3 py-1.5 type-sm font-semibold text-[var(--text-muted)]"
+                                  >
+                                    취소
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleEditComment(reply.id)}
+                                    disabled={!editContent.trim() || submitting}
+                                    className="px-4 py-1.5 bg-[var(--text-primary)] text-[var(--bg-canvas)] rounded-sm type-sm font-bold disabled:opacity-50"
+                                  >
+                                    {submitting ? "수정 중..." : "저장"}
+                                  </button>
                                 </div>
                               </div>
-                            </div>
+                            ) : (
+                              <>
+                                <p className="type-body text-[var(--text-secondary)]">
+                                  {renderContentWithMentions(reply.content)}
+                                </p>
+                                {isOwner(reply) && !editingComment && (
+                                  <div className="mt-2 flex items-center gap-3 type-sm">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingComment(reply.id);
+                                        setEditContent(reply.content);
+                                      }}
+                                      className="font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                    >
+                                      수정
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteComment(reply.id)}
+                                      className="font-semibold text-[var(--accent)] hover:underline"
+                                    >
+                                      {pendingDeleteId === reply.id ? "삭제 확인" : "삭제"}
+                                    </button>
+                                  </div>
+                                )}
+                              </>
+                            )}
                           </div>
-                        ))}
-                      </div>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>

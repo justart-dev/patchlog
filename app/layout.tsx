@@ -113,7 +113,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <head>
-          <meta name="theme-color" content="#ffffff" />
+          <meta name="theme-color" content="#f7f7f5" />
           <meta name="apple-mobile-web-app-status-bar-style" content="default" />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <link rel="manifest" href="/manifest.json" />
@@ -127,20 +127,16 @@ export default function RootLayout({
           />
           <WebSiteStructuredData />
         </head>
-        <body className="antialiased flex flex-col min-h-screen bg-archive-zinc-50 dark:bg-archive-zinc-950 text-archive-zinc-900 dark:text-archive-zinc-50 overflow-x-clip selection:bg-hero-red-500 selection:text-white">
+        <body className="antialiased flex flex-col min-h-screen overflow-x-clip">
           <ThemeProvider>
-            {/* Site Navbar */}
-            <div className="relative z-[100] flex justify-center p-4 sm:p-6 pointer-events-none">
-              <Navbar />
-            </div>
+            <Navbar />
 
-            {/* The single, definitive semantic main tag for the entire site */}
             <main className="flex-grow">
               {children}
             </main>
 
-            <footer className="w-full bg-archive-zinc-100/5 dark:bg-archive-zinc-900/10 border-t border-archive-zinc-200/50 dark:border-archive-zinc-800/30 mt-12 relative z-10">
-              <div className="max-w-7xl mx-auto px-6 py-2">
+            <footer className="w-full border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] relative z-10">
+              <div className="max-w-[1200px] mx-auto px-6 sm:px-10">
                 <Footer />
               </div>
             </footer>
