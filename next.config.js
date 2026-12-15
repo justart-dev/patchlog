@@ -79,11 +79,27 @@ const nextConfig = {
         headers: varyAcceptHeaders,
       },
       {
+        source: "/tier-list",
+        headers: varyAcceptHeaders,
+      },
+      {
         source: "/sitemap.xml",
         headers: indexableHeaders,
       },
       {
         source: "/robots.txt",
+        headers: indexableHeaders,
+      },
+      {
+        source: "/llms.txt",
+        headers: indexableHeaders,
+      },
+      {
+        source: "/llms-full.txt",
+        headers: indexableHeaders,
+      },
+      {
+        source: "/feed.xml",
         headers: indexableHeaders,
       },
     ];

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPatch, getPatches } from "@/lib/patches";
+import { getTierList } from "@/lib/tier-list-source";
 import {
   buildMarkdown404,
   buildPatchDetailMarkdown,
   buildPatchListMarkdown,
   buildSiteOverviewMarkdown,
+  buildTierListMarkdown,
 } from "@/lib/markdown";
 
 export const runtime = "nodejs";
@@ -49,6 +51,11 @@ export async function GET(req: NextRequest) {
     return markdownResponse(buildPatchListMarkdown(patches as any));
   }
 
+  if (path === "/tier-list") {
+    const { tiers, updatedAt } = await getTierList();
+    return markdownResponse(buildTierListMarkdown(tiers, updatedAt));
+  }
+
   const patchIdMatch = path.match(/^\/patch\/([^/]+)\/?$/);
   if (patchIdMatch) {
     const id = decodeURIComponent(patchIdMatch[1] as string);
@@ -56,9 +63,7 @@ export async function GET(req: NextRequest) {
     if (!patch) {
       return markdownResponse(buildMarkdown404(path), 404);
     }
-    return markdownResponse(
-      buildPatchDetailMarkdown(patch as any)
-    );
+    return markdownResponse(buildPatchDetailMarkdown(patch as any));
   }
 
   return markdownResponse(buildMarkdown404(path), 404);

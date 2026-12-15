@@ -1,5 +1,24 @@
-import { buildCanonicalUrl, SITE_NAME, SITE_URL, stripHtml } from "@/lib/site";
+import {
+  buildCanonicalUrl,
+  DEFAULT_OG_IMAGE,
+  SITE_BRAND_NAME,
+  SITE_NAME,
+  SITE_URL,
+  stripHtml,
+} from "@/lib/site";
 import { replaceEnglishTitles } from "@/app/utils/textReplacer";
+import { ROLE_LABELS, TIER_SOURCE_URL, type Tier } from "@/lib/tier-list";
+
+const PUBLISHER_ORG = {
+  "@type": "Organization",
+  name: SITE_BRAND_NAME,
+  alternateName: SITE_NAME,
+  url: SITE_URL,
+  logo: {
+    "@type": "ImageObject",
+    url: buildCanonicalUrl("/icons/icon-512.png"),
+  },
+};
 
 export function WebSiteStructuredData() {
   const structuredData = {
@@ -8,20 +27,10 @@ export function WebSiteStructuredData() {
     name: "패치로그 Patchlog - 마블 라이벌즈 한글 패치노트",
     alternateName: ["Patchlog", "패치로그"],
     url: SITE_URL,
-    description: "마블 라이벌즈 최신 패치노트를 한국어로 정리해 제공하는 Patchlog",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${buildCanonicalUrl("/patch")}?search={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "Patchlog",
-      url: SITE_URL,
-    },
+    inLanguage: "ko-KR",
+    description:
+      "마블 라이벌즈 최신 패치노트와 영웅 밸런스 변경, 티어 리스트를 한국어로 정리해 제공하는 Patchlog",
+    publisher: PUBLISHER_ORG,
   };
 
   return (
@@ -36,46 +45,67 @@ export function ArticleStructuredData({
   title,
   content,
   publishedAt,
+  updatedAt,
   url,
+  sourceUrl,
+  mentionedHeroes = [],
 }: {
   title: string;
   content: string;
   publishedAt: string;
+  updatedAt?: string | null;
   url: string;
+  sourceUrl?: string | null;
+  mentionedHeroes?: Array<{ en: string; ko: string }>;
 }) {
-  const structuredData = {
+  const dynamicKeywords = [
+    "마블 라이벌즈",
+    "Marvel Rivals",
+    "패치노트",
+    "히어로 밸런스",
+    ...mentionedHeroes.slice(0, 12).map((h) => h.ko),
+  ];
+
+  const structuredData: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: title,
     description: replaceEnglishTitles(stripHtml(content)).substring(0, 160),
+    inLanguage: "ko-KR",
+    image: buildCanonicalUrl(DEFAULT_OG_IMAGE),
     datePublished: publishedAt,
-    dateModified: publishedAt,
-    author: {
-      "@type": "Organization",
-      name: SITE_NAME,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      url: SITE_URL,
-    },
+    dateModified: updatedAt || publishedAt,
+    author: PUBLISHER_ORG,
+    publisher: PUBLISHER_ORG,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,
     },
     articleSection: "게임 패치노트",
-    keywords: ["마블 라이벌즈", "패치노트", "게임 업데이트", "히어로 밸런스"],
+    keywords: dynamicKeywords,
     about: {
       "@type": "VideoGame",
       name: "Marvel Rivals",
       alternateName: "마블 라이벌즈",
-      genre: "액션 게임",
+      genre: "팀 기반 히어로 슈터",
       publisher: {
         "@type": "Organization",
         name: "NetEase Games",
       },
     },
   };
+
+  if (sourceUrl) {
+    structuredData.isBasedOn = sourceUrl;
+  }
+
+  if (mentionedHeroes.length > 0) {
+    structuredData.mentions = mentionedHeroes.slice(0, 20).map((hero) => ({
+      "@type": "Thing",
+      name: hero.ko,
+      alternateName: hero.en,
+    }));
+  }
 
   return (
     <script
@@ -101,8 +131,10 @@ export function PatchCollectionStructuredData({
     "@type": "ListItem",
     position: index + 1,
     url: buildCanonicalUrl(`/patch/${patch.id}`),
-    name: patch.title,
-    description: replaceEnglishTitles(stripHtml(patch.translated_ko || patch.content)).substring(0, 160),
+    name: replaceEnglishTitles(patch.title),
+    description: replaceEnglishTitles(
+      stripHtml(patch.translated_ko || patch.content)
+    ).substring(0, 160),
     datePublished: patch.published_at,
   }));
 
@@ -111,6 +143,7 @@ export function PatchCollectionStructuredData({
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       name: "마블 라이벌즈 패치노트 목록",
+      inLanguage: "ko-KR",
       description:
         "Marvel Rivals 최신 패치노트와 밸런스 변경 히스토리를 한국어로 정리한 목록 페이지",
       url: buildCanonicalUrl("/patch"),
@@ -139,6 +172,85 @@ export function PatchCollectionStructuredData({
           position: 2,
           name: "패치노트",
           item: buildCanonicalUrl("/patch"),
+        },
+      ],
+    },
+  ];
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+    />
+  );
+}
+
+export function TierListStructuredData({
+  tiers,
+  updatedAt,
+}: {
+  tiers: Tier[];
+  updatedAt: string;
+}) {
+  const pageUrl = buildCanonicalUrl("/tier-list");
+  let rank = 0;
+  const itemListElement = tiers.flatMap((tier) =>
+    tier.heroes.map((hero) => {
+      rank += 1;
+      const roleLabel = hero.role ? ROLE_LABELS[hero.role] : "";
+      return {
+        "@type": "ListItem",
+        position: rank,
+        name: `${hero.koName} (${hero.name})`,
+        description: `${tier.id} 티어 (${tier.label})${roleLabel ? ` · ${roleLabel}` : ""} · 승률 ${hero.winRate.toFixed(1)}% · 픽률 ${hero.pickRate.toFixed(1)}%`,
+      };
+    })
+  );
+
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "마블 라이벌즈 영웅 티어 리스트",
+      inLanguage: "ko-KR",
+      url: pageUrl,
+      numberOfItems: itemListElement.length,
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      itemListElement,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      name: "마블 라이벌즈 영웅 승률·픽률 티어 데이터",
+      description:
+        "마블 라이벌즈 전 영웅의 랭크 매치 승률, 픽률 및 S~F 티어 분류 데이터",
+      url: pageUrl,
+      inLanguage: "ko-KR",
+      dateModified: updatedAt,
+      isBasedOn: TIER_SOURCE_URL,
+      creator: PUBLISHER_ORG,
+      keywords: [
+        "마블 라이벌즈 티어 리스트",
+        "Marvel Rivals Tier List",
+        "영웅 승률",
+        "영웅 픽률",
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "홈",
+          item: buildCanonicalUrl("/"),
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "티어 리스트",
+          item: pageUrl,
         },
       ],
     },

@@ -55,6 +55,26 @@ export async function getPatches(limit = 10) {
   )();
 }
 
+export async function getRecentPatchesWithContent(limit = 15) {
+  return unstable_cache(
+    async () => {
+      const { data, error } = await supabase
+        .from("steam_patch_logs")
+        .select("id, title, published_at, url, translated_ko, content")
+        .order("published_at", { ascending: false })
+        .limit(limit);
+
+      if (error) {
+        throw new Error(`failed to load recent patches with content: ${error.message}`);
+      }
+
+      return data || [];
+    },
+    ["patch-list-content", String(limit)],
+    { revalidate: 300, tags: ["patch-list"] }
+  )();
+}
+
 export async function getUntranslatedCount() {
   return unstable_cache(
     async () => {

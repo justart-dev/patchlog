@@ -118,6 +118,12 @@ export default function RootLayout({
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <link rel="manifest" href="/manifest.json" />
           <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+          <link
+            rel="alternate"
+            type="application/rss+xml"
+            title="패치로그 마블 라이벌즈 한글 패치노트 RSS"
+            href="/feed.xml"
+          />
           {/* 페인트 전에 테마 클래스를 적용해 다크모드 플래시와 마운트 후 재렌더를 방지 */}
           <script
             dangerouslySetInnerHTML={{

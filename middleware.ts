@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
 function wantsMarkdown(req: Request): boolean {
@@ -20,6 +20,7 @@ function wantsMarkdown(req: Request): boolean {
 const clerkPublicRoute = createRouteMatcher([
   "/",
   "/patch(.*)",
+  "/tier-list(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api(.*)",
@@ -30,54 +31,69 @@ const clerkPublicRoute = createRouteMatcher([
   "/sw.js",
   "/sitemap.xml",
   "/robots.txt",
+  "/llms.txt",
+  "/llms-full.txt",
+  "/feed.xml",
 ]);
 
-function isPublicRoute(req: Parameters<ReturnType<typeof createRouteMatcher>>[0]): boolean {
-  if (clerkPublicRoute(req)) return true;
-  const pathname = new URL((req as unknown as { url: string }).url).pathname;
-  const isKnownPrefix =
+const STATIC_PUBLIC_FILES = new Set([
+  "/manifest.json",
+  "/offline.html",
+  "/sw.js",
+  "/sitemap.xml",
+  "/robots.txt",
+  "/llms.txt",
+  "/llms-full.txt",
+  "/feed.xml",
+  "/favicon.ico",
+]);
+
+function isPublicContentPage(pathname: string): boolean {
+  return (
     pathname === "/" ||
-    pathname.startsWith("/patch") ||
-    pathname.startsWith("/sign-in") ||
-    pathname.startsWith("/sign-up") ||
-    pathname.startsWith("/api") ||
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/assets") ||
-    pathname.startsWith("/images") ||
-    pathname.startsWith("/icons") ||
-    ["/manifest.json", "/offline.html", "/sw.js", "/sitemap.xml", "/robots.txt", "/favicon.ico"].includes(pathname);
-  if (!isKnownPrefix) return true;
-  return false;
+    pathname === "/patch" ||
+    pathname.startsWith("/patch/") ||
+    pathname === "/tier-list" ||
+    pathname.startsWith("/tier-list/")
+  );
 }
 
-export default clerkMiddleware(async (auth, req) => {
+const handleClerk = clerkMiddleware(async (auth, req) => {
+  if (!clerkPublicRoute(req)) {
+    await auth.protect();
+  }
+});
+
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
   const pathname = req.nextUrl.pathname;
 
-  if (pathname.startsWith("/api/markdown")) {
+  if (pathname.startsWith("/api/markdown") || STATIC_PUBLIC_FILES.has(pathname)) {
     return NextResponse.next();
   }
 
-  const isMarkdownNegotiatedPath =
-    pathname === "/" || pathname === "/patch" || pathname.startsWith("/patch/");
+  const isPublicPage = isPublicContentPage(pathname);
 
   if (wantsMarkdown(req as unknown as Request)) {
-    const path = pathname;
-    const shouldRewriteMarkdown =
-      isMarkdownNegotiatedPath || !clerkPublicRoute(req as unknown as Parameters<typeof clerkPublicRoute>[0]);
+    const shouldRewriteMarkdown = isPublicPage || !clerkPublicRoute(req);
     if (shouldRewriteMarkdown) {
       const url = req.nextUrl.clone();
       url.pathname = "/api/markdown";
-      url.searchParams.set("path", path);
+      url.searchParams.set("path", pathname);
       const headers = new Headers(req.headers);
-      headers.set("x-markdown-path", path);
+      headers.set("x-markdown-path", pathname);
       return NextResponse.rewrite(url, { request: { headers } });
     }
   }
 
-  if (!isPublicRoute(req)) {
-    await auth.protect();
+  // 공개 정적/ISR 콘텐츠 페이지는 Clerk 서버 핸드셰이크(dev-browser 307 리다이렉트)를
+  // 우회해 검색엔진·AI 크롤러(Googlebot, GPTBot, PerplexityBot 등)에 즉시 200 HTML을 반환한다.
+  // 클라이언트 로그인 UI와 /api/comments 인증은 각각 ClerkProvider와 아래 handleClerk가 처리한다.
+  if (isPublicPage) {
+    return NextResponse.next();
   }
-});
+
+  return handleClerk(req, event);
+}
 
 export const config = {
   matcher: [

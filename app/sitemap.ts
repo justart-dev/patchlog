@@ -2,9 +2,13 @@ import { MetadataRoute } from "next";
 import { getPatchSitemapEntries } from "@/lib/patches";
 import { buildCanonicalUrl, SITE_URL } from "@/lib/site";
 import { TIER_UPDATED_AT } from "@/lib/tier-list";
+import { getTierList } from "@/lib/tier-list-source";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const patches = await getPatchSitemapEntries();
+  const [patches, tierData] = await Promise.all([
+    getPatchSitemapEntries(),
+    getTierList().catch(() => ({ updatedAt: TIER_UPDATED_AT })),
+  ]);
 
   const staticPages = [
     {
@@ -21,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: buildCanonicalUrl("/tier-list"),
-      lastModified: new Date(TIER_UPDATED_AT),
+      lastModified: new Date(tierData.updatedAt || TIER_UPDATED_AT),
       changeFrequency: "daily" as const,
       priority: 0.8,
     },

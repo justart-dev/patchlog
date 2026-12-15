@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { buildCanonicalUrl, DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_SIZE } from "@/lib/site";
 import { TIER_SOURCE_URL } from "@/lib/tier-list";
 import { getTierList } from "@/lib/tier-list-source";
+import { TierListStructuredData } from "../components/StructuredData";
 import TierList from "./TierList";
 
 export const revalidate = 43200;
@@ -56,7 +57,9 @@ export default async function TierListPage() {
   const totalHeroes = tiers.reduce((sum, tier) => sum + tier.heroes.length, 0);
 
   return (
-    <div className="pt-24 pb-20">
+    <>
+      <TierListStructuredData tiers={tiers} updatedAt={updatedAt} />
+      <div className="pt-24 pb-20">
       <div className="mx-auto max-w-[1200px] px-6 sm:px-10">
         <header className="pb-8 mb-8 border-b border-[var(--border-hairline)] flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -92,5 +95,6 @@ export default async function TierListPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }
