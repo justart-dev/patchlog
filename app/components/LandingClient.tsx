@@ -366,7 +366,7 @@ export default function LandingClient() {
         {/* Expanded Poster Visual Stage */}
         <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 pt-20 sm:pt-24">
           <div className="relative flex min-h-[420px] sm:min-h-[510px] lg:min-h-[580px] items-center justify-center">
-            {/* Back Plane: Edge-to-Edge Monumental Poster Lettering */}
+            {/* Back Plane (z-0): Edge-to-Edge Monumental Poster Lettering */}
             <div
               aria-hidden="true"
               className="pointer-events-none select-none relative z-0 flex w-full flex-col items-center text-center"
@@ -379,9 +379,9 @@ export default function LandingClient() {
               </span>
             </div>
 
-            {/* Foreground Occlusion Plane: Crisp Marvel Rivals Iron Man Cutout */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 top-2 sm:top-4 z-10 flex items-end justify-center">
-              <div className="relative h-[380px] w-[380px] sm:h-[485px] sm:w-[485px] lg:h-[555px] lg:w-[555px] hero-subject-anim">
+            {/* Middle Plane (z-10): Crisp Marvel Rivals Iron Man Cutout hovering between letter planes */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 top-2 sm:top-4 z-10 flex items-end justify-center hero-subject-anim">
+              <div className="relative shrink-0 h-[380px] w-[380px] sm:h-[485px] sm:w-[485px] lg:h-[555px] lg:w-[555px] hero-float">
                 <Image
                   src="/images/ironman.webp"
                   alt="마블 라이벌즈 아이언맨"
@@ -393,10 +393,27 @@ export default function LandingClient() {
               </div>
             </div>
 
+            {/* Front Plane (z-20): Silhouette-masked hollow outlines synced to Iron Man's hover while text stays fixed */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0 z-20 hero-front-anim"
+            >
+              <div className="h-full w-full hero-ironman-mask hero-float">
+                <div className="flex h-full w-full flex-col items-center justify-center text-center hero-float-counter">
+                  <span className="block text-[clamp(2.65rem,9.8vw,9.25rem)] font-black leading-[0.88] tracking-[-0.045em] hero-front-outline">
+                    MARVEL RIVALS
+                  </span>
+                  <span className="block text-[clamp(3.9rem,15vw,13.75rem)] font-black leading-[0.86] tracking-[-0.06em] hero-front-outline">
+                    PATCHLOG
+                  </span>
+                </div>
+              </div>
+            </div>
+
             {/* Subtle bottom floor fade so cutout grounds cleanly into horizon bar */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 z-10 bg-gradient-to-t from-[var(--bg-canvas)] to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 z-20 bg-gradient-to-t from-[var(--bg-canvas)] to-transparent"
             />
           </div>
         </div>

@@ -133,44 +133,92 @@ samp {
   }
 }
 
-@layer utilities {
-  .hero-poster-grid {
-    background-image:
-      linear-gradient(to right, rgba(17, 19, 24, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(17, 19, 24, 0.055) 1px, transparent 1px);
-    background-size: 48px 48px;
-    background-position: center center;
-    -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 42%, #000 22%, transparent 82%);
-    mask-image: radial-gradient(ellipse 88% 84% at 50% 42%, #000 22%, transparent 82%);
-  }
+.hero-poster-grid {
+  background-image:
+    linear-gradient(to right, rgba(17, 19, 24, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 19, 24, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 42%, #000 22%, transparent 82%);
+  mask-image: radial-gradient(ellipse 88% 84% at 50% 42%, #000 22%, transparent 82%);
+}
 
-  .dark .hero-poster-grid {
-    background-image:
-      linear-gradient(to right, rgba(244, 245, 248, 0.065) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(244, 245, 248, 0.065) 1px, transparent 1px);
-  }
+.dark .hero-poster-grid {
+  background-image:
+    linear-gradient(to right, rgba(244, 245, 248, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 245, 248, 0.065) 1px, transparent 1px);
+}
 
+.hero-display-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(17, 19, 24, 0.34);
+  paint-order: stroke fill;
+}
+
+@media (min-width: 640px) {
   .hero-display-outline {
-    color: transparent;
-    -webkit-text-stroke: 1.25px rgba(17, 19, 24, 0.34);
-    paint-order: stroke fill;
+    -webkit-text-stroke: 1.75px rgba(17, 19, 24, 0.36);
   }
+}
 
-  @media (min-width: 640px) {
-    .hero-display-outline {
-      -webkit-text-stroke: 1.75px rgba(17, 19, 24, 0.36);
-    }
-  }
+.dark .hero-display-outline {
+  -webkit-text-stroke: 1.25px rgba(244, 245, 248, 0.34);
+}
 
+@media (min-width: 640px) {
   .dark .hero-display-outline {
-    -webkit-text-stroke: 1.25px rgba(244, 245, 248, 0.34);
+    -webkit-text-stroke: 1.75px rgba(244, 245, 248, 0.36);
   }
+}
 
-  @media (min-width: 640px) {
-    .dark .hero-display-outline {
-      -webkit-text-stroke: 1.75px rgba(244, 245, 248, 0.36);
-    }
+.hero-front-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.58);
+  paint-order: stroke fill;
+}
+
+@media (min-width: 640px) {
+  .hero-front-outline {
+    -webkit-text-stroke: 1.45px rgba(255, 255, 255, 0.64);
   }
+}
+
+.dark .hero-front-outline {
+  -webkit-text-stroke: 1px rgba(244, 245, 248, 0.46);
+}
+
+@media (min-width: 640px) {
+  .dark .hero-front-outline {
+    -webkit-text-stroke: 1.45px rgba(244, 245, 248, 0.52);
+  }
+}
+
+.hero-ironman-mask {
+  -webkit-mask-image: url("/images/ironman.webp");
+  mask-image: url("/images/ironman.webp");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+  mask-position: center bottom;
+  -webkit-mask-size: 380px 380px;
+  mask-size: 380px 380px;
+}
+
+@media (min-width: 640px) {
+  .hero-ironman-mask {
+    -webkit-mask-size: 485px 485px;
+    mask-size: 485px 485px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-ironman-mask {
+    -webkit-mask-size: 555px 555px;
+    mask-size: 555px 555px;
+  }
+}
+
+@layer utilities {
 
   .type-heading {
     font-size: var(--text-heading);
@@ -307,6 +355,24 @@ samp {
   }
 }
 
+@keyframes hero-hover-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes hero-hover-counter {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .patchlog-tab-cue {
     animation: patchlog-tab-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
@@ -347,6 +413,20 @@ samp {
 
   .hero-subject-anim {
     animation: hero-subject-enter 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-front-anim {
+    animation: hero-grid-fade 520ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+  }
+
+  .hero-float {
+    will-change: transform;
+    animation: hero-hover-float 4.4s ease-in-out infinite;
+  }
+
+  .hero-float-counter {
+    will-change: transform;
+    animation: hero-hover-counter 4.4s ease-in-out infinite;
   }
 }
 
