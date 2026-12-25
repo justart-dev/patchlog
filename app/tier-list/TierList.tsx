@@ -95,12 +95,16 @@ export default function TierList({ tiers: source }: { tiers: Tier[] }) {
                 onClick={() => setRole(filter.id)}
                 className={`inline-flex items-center justify-center gap-2 rounded-[3px] px-3 sm:px-3.5 py-1.5 type-sm font-semibold transition-[background-color,color] duration-150 ${
                   isActive
-                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
+                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm ring-1 ring-[var(--border-hairline)] dark:bg-[#242c3e] dark:ring-[var(--border-strong)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <span>{filter.label}</span>
-                <span className="tabular-nums text-xs text-[var(--text-muted)]">
+                <span
+                  className={`tabular-nums text-xs ${
+                    isActive ? "text-[var(--text-secondary)]" : "text-[var(--text-muted)]"
+                  }`}
+                >
                   {roleCounts[filter.id] ?? 0}
                 </span>
               </button>
@@ -150,7 +154,7 @@ export default function TierList({ tiers: source }: { tiers: Tier[] }) {
                   onClick={() => setSortBy(option.id)}
                   className={`rounded-[3px] px-3 py-1.5 type-sm font-semibold transition-[background-color,color] duration-150 ${
                     isActive
-                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
+                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm ring-1 ring-[var(--border-hairline)] dark:bg-[#242c3e] dark:ring-[var(--border-strong)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >

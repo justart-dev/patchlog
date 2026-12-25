@@ -56,20 +56,25 @@ export const PatchList = memo(function PatchList({
           <li key={log.id}>
             <Link
               href={`/patch/${log.id}`}
-              className={`group flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 py-4 sm:py-5 px-3 -mx-3 sm:px-4 sm:-mx-4 rounded-sm border-l-2 transition-[background-color,border-color] duration-150 hover:bg-[var(--bg-surface)] ${
-                isLatest
-                  ? "border-[var(--accent)] bg-[var(--bg-surface)]"
-                  : "border-transparent hover:border-[var(--border-strong)]"
+              className={`group flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 py-4 sm:py-5 px-3 sm:px-4 transition-colors duration-150 hover:bg-[var(--bg-surface)] ${
+                isLatest ? "bg-[var(--bg-surface)]" : ""
               }`}
             >
-              <time
-                className={`sm:w-28 shrink-0 type-sm font-semibold tabular-nums whitespace-nowrap ${
-                  isLatest ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
-                }`}
-                title={log.formattedDate}
-              >
-                {log.dateLabel}
-              </time>
+              <div className="flex items-center justify-between sm:block sm:w-28 shrink-0">
+                <time
+                  className={`type-sm font-semibold tabular-nums whitespace-nowrap ${
+                    isLatest ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+                  }`}
+                  title={log.formattedDate}
+                >
+                  {log.dateLabel}
+                </time>
+                {isLatest ? (
+                  <span className="sm:hidden inline-flex items-center rounded-[2px] bg-[var(--accent-surface)] px-1.5 py-0.5 text-[11px] font-bold leading-none text-[var(--accent)]">
+                    최신
+                  </span>
+                ) : null}
+              </div>
 
               <span className="min-w-0 flex-1">
                 <span
@@ -83,7 +88,13 @@ export const PatchList = memo(function PatchList({
                 </span>
               </span>
 
-              <span className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+              <span className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0">
+                {isLatest ? (
+                  <span className="hidden sm:inline-flex items-center rounded-[2px] bg-[var(--accent-surface)] px-1.5 py-0.5 text-[11px] font-bold leading-none text-[var(--accent)]">
+                    최신
+                  </span>
+                ) : null}
+
                 {typeof log.view_count === "number" ? (
                   <span className="type-sm tabular-nums text-[var(--text-muted)] whitespace-nowrap">
                     조회 {log.view_count.toLocaleString("ko-KR")}

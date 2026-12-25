@@ -24,13 +24,18 @@ export default function ShareModal() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (isOpen) {
-      const scrollStyle = getComputedStyle(document.documentElement).overflow;
-      document.documentElement.style.overflow = "hidden";
-      return () => {
-        document.documentElement.style.overflow = scrollStyle;
-      };
-    }
+    if (!isOpen) return;
+
+    const scrollStyle = getComputedStyle(document.documentElement).overflow;
+    document.documentElement.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.documentElement.style.overflow = scrollStyle;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isOpen]);
 
   const handleDismiss = () => {
@@ -50,18 +55,22 @@ export default function ShareModal() {
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-md rounded-sm bg-white dark:bg-archive-zinc-950 border border-archive-zinc-200 dark:border-archive-zinc-800 p-6 shadow-2xl text-archive-zinc-900 dark:text-white animate-hero-enter"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="share-modal-title"
+        className="relative w-full max-w-md rounded-sm bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-6 shadow-2xl text-[var(--text-primary)] animate-hero-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <button
+          type="button"
           onClick={handleClose}
-          className="absolute top-4 right-4 text-archive-zinc-400 hover:text-archive-zinc-950 dark:hover:text-white transition-colors"
+          className="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors"
           aria-label="닫기"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -74,15 +83,15 @@ export default function ShareModal() {
           </svg>
         </button>
 
-        <h2 className="text-lg font-semibold mb-4 pr-6">
+        <h2 id="share-modal-title" className="text-lg font-extrabold mb-4 pr-8 break-keep">
           라이벌 여러분,
           <br />
           Patchlog를 이용해주셔서 감사합니다.
         </h2>
 
-        <div className="space-y-3 text-sm text-archive-zinc-600 dark:text-archive-zinc-400 leading-relaxed">
+        <div className="space-y-3 type-sm text-[var(--text-secondary)] leading-relaxed break-keep">
           <p>
-            지금까지 누적 <strong className="text-archive-zinc-950 dark:text-white">5,000뷰를 넘겼어요</strong>.
+            지금까지 누적 <strong className="font-bold text-[var(--text-primary)]">5,000뷰를 넘겼어요</strong>.
             작지만 의미 있는 성과입니다! 🎉
           </p>
           <p>
@@ -94,30 +103,21 @@ export default function ShareModal() {
           <p>작은 공유 하나하나가 서비스를 계속 만들어 나가는 큰 힘이 됩니다.</p>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3">
-          {/* <a
-            href="https://ctee.kr/place/justart"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleClose}
-            className="rounded-sm bg-archive-zinc-950 dark:bg-white px-4 py-2.5 text-center text-sm font-medium text-white dark:text-archive-zinc-950 transition-colors"
+        <div className="mt-6 flex gap-3">
+          <button
+            type="button"
+            onClick={handleDismiss}
+            className="flex-1 rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 type-sm font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
           >
-            ☕ 크티에서 후원하기
-          </a> */}
-          <div className="flex gap-3">
-            <button
-              onClick={handleDismiss}
-              className="flex-1 rounded-sm border border-archive-zinc-300 dark:border-archive-zinc-700 px-4 py-2.5 text-sm font-medium text-archive-zinc-700 dark:text-archive-zinc-300 hover:border-archive-zinc-400 dark:hover:border-archive-zinc-600 hover:text-archive-zinc-950 dark:hover:text-white transition-colors"
-            >
-              7일간 보지 않기
-            </button>
-            <button
-              onClick={handleClose}
-              className="flex-1 rounded-sm bg-archive-zinc-950 dark:bg-white px-4 py-2.5 text-sm font-medium text-white dark:text-archive-zinc-950 transition-colors"
-            >
-              닫기
-            </button>
-          </div>
+            7일간 보지 않기
+          </button>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="flex-1 rounded-sm bg-[var(--text-primary)] px-4 py-2.5 type-sm font-bold text-[var(--bg-canvas)] hover:bg-[var(--accent)] hover:text-white transition-colors"
+          >
+            닫기
+          </button>
         </div>
       </div>
     </div>

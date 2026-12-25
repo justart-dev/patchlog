@@ -4,7 +4,7 @@ import { useTheme } from '@/lib/theme-provider'
 import { SunIcon, MoonIcon, ComputerDesktopIcon } from '@heroicons/react/24/outline'
 import { useEffect, useState, useRef } from 'react'
 
-export function ThemeToggle({ overHero = false }: { overHero?: boolean }) {
+export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
@@ -43,11 +43,7 @@ export function ThemeToggle({ overHero = false }: { overHero?: boolean }) {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex h-9 w-9 items-center justify-center rounded-sm transition-[background-color,color] duration-150 ${
-          overHero
-            ? 'text-white/85 hover:text-white hover:bg-white/12'
-            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-        }`}
+        className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-[background-color,color] duration-150"
         aria-expanded={isOpen}
         aria-label="테마 전환"
       >

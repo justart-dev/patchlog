@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { addStylesToHtml, sanitizeHtml } from "../../utils/htmlUtils";
 import {
   wrapSkillsWithUnderline,
@@ -47,30 +47,52 @@ export default function PatchDetailClient({
 }) {
   const router = useRouter();
   const [viewCount, setViewCount] = useState<number | null>(null);
-  const [readProgress, setReadProgress] = useState(0);
   const [copied, setCopied] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+
+  const renderedHtml = useMemo(() => {
+    if (!patchDetail.translated_ko) return "";
+    return sanitizeHtml(
+      wrapSkillsWithUnderline(
+        convertYouTubePreviewTags(addStylesToHtml(patchDetail.translated_ko)),
+        skillMap
+      )
+    );
+  }, [patchDetail.translated_ko, skillMap]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
   useEffect(() => {
-    const updateProgress = () => {
+    let rafId = 0;
+
+    const applyProgress = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
       const scrollable =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollable <= 0) {
-        setReadProgress(0);
-        return;
-      }
-      setReadProgress(Math.min(1, Math.max(0, window.scrollY / scrollable)));
+      const progress =
+        scrollable <= 0
+          ? 0
+          : Math.min(1, Math.max(0, window.scrollY / scrollable));
+      bar.style.transform = `scaleX(${progress})`;
     };
 
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress, { passive: true });
+    const scheduleProgress = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyProgress);
+      }
+    };
+
+    applyProgress();
+    window.addEventListener("scroll", scheduleProgress, { passive: true });
+    window.addEventListener("resize", scheduleProgress, { passive: true });
     return () => {
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleProgress);
+      window.removeEventListener("resize", scheduleProgress);
     };
   }, []);
 
@@ -107,11 +129,12 @@ export default function PatchDetailClient({
       {/* Thin editorial reading progress rail under fixed header */}
       <div
         aria-hidden="true"
-        className="fixed inset-x-0 top-16 z-[95] h-[2px] bg-transparent pointer-events-none"
+        className="fixed inset-x-0 top-16 z-[95] h-[2px] bg-transparent pointer-events-none [transform:translate3d(0,0,0)]"
       >
         <div
-          className="h-full origin-left bg-[var(--accent)] transition-transform duration-75 ease-out"
-          style={{ transform: `scaleX(${readProgress})` }}
+          ref={progressBarRef}
+          className="h-full origin-left bg-[var(--accent)]"
+          style={{ transform: "scaleX(0)" }}
         />
       </div>
 
@@ -179,19 +202,8 @@ export default function PatchDetailClient({
 
           <article className="py-10 sm:py-12 border-b border-[var(--border-hairline)]">
             <div className="patch-content max-w-none">
-              {patchDetail.translated_ko ? (
-                <div
-                  dangerouslySetInnerHTML={{
-                    __html: sanitizeHtml(
-                      wrapSkillsWithUnderline(
-                        convertYouTubePreviewTags(
-                          addStylesToHtml(patchDetail.translated_ko)
-                        ),
-                        skillMap
-                      )
-                    ),
-                  }}
-                />
+              {renderedHtml ? (
+                <div dangerouslySetInnerHTML={{ __html: renderedHtml }} />
               ) : (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
                   <div className="relative mb-6 h-12 w-12">
