@@ -220,7 +220,8 @@ export function extractPatchHeroSections(html: string): PatchHeroSection[] {
 }
 
 /**
- * 추출된 영웅 섹션의 h3index에 맞춰 본문 <h3> 태그에 id="hero-..." 앵커를 주입한다.
+ * 추출된 영웅 섹션의 h3index에 맞춰 본문 <h3> 태그에 id="hero-..." 앵커와
+ * /hero/[slug] 내부 링크(티어·이력)를 함께 주입한다.
  */
 export function injectHeroSectionAnchors(
   html: string,
@@ -228,19 +229,22 @@ export function injectHeroSectionAnchors(
 ): string {
   if (!html || sections.length === 0) return html;
 
-  const anchorByH3Index = new Map<number, string>();
+  const sectionByH3Index = new Map<number, PatchHeroSection>();
   for (const section of sections) {
-    anchorByH3Index.set(section.headingIndex, section.anchorId);
+    sectionByH3Index.set(section.headingIndex, section);
   }
 
   let h3Idx = 0;
-  return html.replace(/<h3(\s[^>]*)?>/gi, (full, attrs = "") => {
-    const anchorId = anchorByH3Index.get(h3Idx);
+  return html.replace(/<h3(\s[^>]*)?>([\s\S]*?)<\/h3>/gi, (full, attrs = "", inner = "") => {
+    const section = sectionByH3Index.get(h3Idx);
     h3Idx += 1;
-    if (!anchorId) return full;
+    if (!section) return full;
 
-    const cleanAttrs = String(attrs).replace(/\sid=["'][^"']*["']/gi, "");
-    return `<h3 id="${anchorId}"${cleanAttrs}>`;
+    const cleanAttrs = String(attrs)
+      .replace(/\sid=["'][^"']*["']/gi, "")
+      .replace(/\sclass=["'][^"']*["']/gi, "");
+    const safeHref = `/hero/${encodeURIComponent(section.slug)}`;
+    return `<h3 id="${section.anchorId}" class="patch-hero-heading"${cleanAttrs}><span>${inner}</span><a href="${safeHref}" class="patch-hero-link">티어 · 이력 →</a></h3>`;
   });
 }
 

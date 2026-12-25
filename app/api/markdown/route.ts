@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPatch, getPatches } from "@/lib/patches";
+import { getAllTranslatedPatches, getPatch, getPatches } from "@/lib/patches";
 import { getTierList } from "@/lib/tier-list-source";
+import { buildHeroPatchHistory, getHeroProfile } from "@/lib/hero-patches";
+import type { Tier, TierHero } from "@/lib/tier-list";
 import {
+  buildHeroHistoryMarkdown,
   buildMarkdown404,
   buildPatchDetailMarkdown,
   buildPatchListMarkdown,
@@ -64,6 +67,38 @@ export async function GET(req: NextRequest) {
       return markdownResponse(buildMarkdown404(path), 404);
     }
     return markdownResponse(buildPatchDetailMarkdown(patch as any));
+  }
+
+  const heroSlugMatch = path.match(/^\/hero\/([^/]+)\/?$/);
+  if (heroSlugMatch) {
+    const slug = decodeURIComponent(heroSlugMatch[1] as string);
+    const profile = getHeroProfile(slug);
+    if (!profile) {
+      return markdownResponse(buildMarkdown404(path), 404);
+    }
+    const [patches, tierData] = await Promise.all([
+      getAllTranslatedPatches().catch(() => []),
+      getTierList().catch(() => null),
+    ]);
+    const { balanceEntries } = buildHeroPatchHistory(slug, patches);
+    let tierMatch: { tier: Tier; hero: TierHero } | null = null;
+    if (tierData) {
+      for (const tier of tierData.tiers) {
+        const found = tier.heroes.find((h) => h.slug === slug);
+        if (found) {
+          tierMatch = { tier, hero: found };
+          break;
+        }
+      }
+    }
+    return markdownResponse(
+      buildHeroHistoryMarkdown(
+        profile,
+        tierMatch,
+        tierData?.updatedAt ?? null,
+        balanceEntries
+      )
+    );
   }
 
   return markdownResponse(buildMarkdown404(path), 404);

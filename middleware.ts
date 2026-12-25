@@ -70,7 +70,11 @@ const handleClerk = clerkMiddleware(async (auth, req) => {
 export default function middleware(req: NextRequest, event: NextFetchEvent) {
   const pathname = req.nextUrl.pathname;
 
-  if (pathname.startsWith("/api/markdown") || STATIC_PUBLIC_FILES.has(pathname)) {
+  if (
+    pathname.startsWith("/api/markdown") ||
+    pathname.startsWith("/api/og") ||
+    STATIC_PUBLIC_FILES.has(pathname)
+  ) {
     return NextResponse.next();
   }
 

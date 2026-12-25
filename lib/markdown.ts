@@ -1,7 +1,8 @@
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
 import { SITE_URL, SITE_BRAND_NAME, buildCanonicalUrl } from "./site";
-import { ROLE_LABELS, TIER_SOURCE_URL, type Tier } from "./tier-list";
+import { ROLE_LABELS, TIER_SOURCE_URL, type Tier, type TierHero } from "./tier-list";
+import { ALL_HEROES, type HeroPatchHistoryEntry, type HeroProfile } from "./hero-patches";
 import { replaceEnglishTitles } from "@/app/utils/textReplacer";
 
 let turndown: TurndownService | null = null;
@@ -157,12 +158,17 @@ export function buildLlmsTxt(
     )
     .join("\n");
 
+  const heroLinks = ALL_HEROES.map((h) => {
+    const role = h.role ? ROLE_LABELS[h.role] : "";
+    return `- [${h.koName} (${h.name})](${buildCanonicalUrl(`/hero/${h.slug}`)})${role ? `: ${role} 패치 히스토리 · 티어` : ""}`;
+  }).join("\n");
+
   return (
     `# ${SITE_BRAND_NAME} (패치로그)\n\n` +
-    `> 마블 라이벌즈(Marvel Rivals) 공식 패치노트·밸런스 조정·개발자 비전을 한국어로 번역하고, 승률·픽률 기반 영웅 티어 리스트를 제공하는 비공식 한국어 허브입니다.\n\n` +
+    `> 마블 라이벌즈(Marvel Rivals) 공식 패치노트·밸런스 조정·개발자 비전을 한국어로 번역하고, 승률·픽률 기반 영웅 티어 리스트 및 영웅별 패치 히스토리를 제공하는 비공식 한국어 허브입니다.\n\n` +
     `- 공식 사이트: ${SITE_URL}\n` +
     `- 업데이트 주기: 12시간마다 Steam 및 공식 채널 자동 수집 후 한국어 번역 및 영문 잔류 재검증\n` +
-    `- 마크다운 지원: \`/\`, \`/patch\`, \`/patch/:id\`, \`/tier-list\` 경로에 \`Accept: text/markdown\` 헤더로 요청하면 정제된 마크다운을 반환합니다.\n` +
+    `- 마크다운 지원: \`/\`, \`/patch\`, \`/patch/:id\`, \`/tier-list\`, \`/hero/:slug\` 경로에 \`Accept: text/markdown\` 헤더로 요청하면 정제된 마크다운을 반환합니다.\n` +
     `- 현재 S티어 (${tierUpdatedAt} 기준): ${sTierSummary}\n\n` +
     `## 주요 페이지\n\n` +
     `- [홈](${buildCanonicalUrl("/")}): 패치로그 서비스 소개 및 자동 번역 파이프라인 안내\n` +
@@ -172,7 +178,45 @@ export function buildLlmsTxt(
     `- [RSS 피드](${buildCanonicalUrl("/feed.xml")}): 최신 패치노트 RSS 2.0 피드\n` +
     `- [사이트맵](${buildCanonicalUrl("/sitemap.xml")}): 전체 인덱스 URL 목록\n\n` +
     `## 최신 패치노트\n\n` +
-    `${patchLinks || "_등록된 패치노트가 없습니다._"}\n`
+    `${patchLinks || "_등록된 패치노트가 없습니다._"}\n\n` +
+    `## 영웅별 패치 히스토리 (${ALL_HEROES.length}명)\n\n` +
+    `${heroLinks}\n`
+  );
+}
+
+export function buildHeroHistoryMarkdown(
+  hero: HeroProfile,
+  tierMatch: { tier: Tier; hero: TierHero } | null,
+  tierUpdatedAt: string | null,
+  balanceEntries: HeroPatchHistoryEntry[]
+) {
+  const role = hero.role ? ROLE_LABELS[hero.role] : "-";
+  const statLines = tierMatch
+    ? `- 현재 티어 (${tierUpdatedAt || ""}): ${tierMatch.tier.id} 티어 (${tierMatch.tier.label})\n` +
+      `- 승률: ${tierMatch.hero.winRate.toFixed(1)}% · 픽률: ${tierMatch.hero.pickRate.toFixed(1)}%\n`
+    : "";
+
+  const entriesMd = balanceEntries.length
+    ? balanceEntries
+        .map((entry) => {
+          const patchUrl = buildCanonicalUrl(`/patch/${entry.patchId}#${entry.anchorId}`);
+          const bodyMd = htmlToMarkdown(entry.sectionHtml);
+          return (
+            `### ${formatDate(entry.publishedAt)} — ${escapeMdLinkText(replaceEnglishTitles(entry.patchTitle))}\n\n` +
+            `원문 패치: ${patchUrl}\n\n` +
+            `${bodyMd}\n`
+          );
+        })
+        .join("\n")
+    : "_아직 등록된 밸런스 조정 이력이 없습니다._\n";
+
+  return (
+    `# 마블 라이벌즈 ${hero.koName} (${hero.name}) 패치 히스토리 · 티어\n\n` +
+    `- 역할군: ${role}\n` +
+    statLines +
+    `- HTML: ${buildCanonicalUrl(`/hero/${hero.slug}`)}\n\n` +
+    `## 역대 밸런스 변경 히스토리 (${balanceEntries.length}건)\n\n` +
+    entriesMd
   );
 }
 

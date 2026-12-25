@@ -6,7 +6,8 @@ import { ArticleStructuredData, BreadcrumbStructuredData } from '../../component
 import { replaceEnglishTitles } from '../../utils/textReplacer';
 import { getSkillMap } from '../../utils/skillMapService';
 import { heroMap } from '../../utils/heroMap';
-import { buildCanonicalUrl, DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_SIZE, stripHtml } from '@/lib/site';
+import { buildCanonicalUrl, DEFAULT_OG_IMAGE_SIZE, SITE_BRAND_NAME, stripHtml } from '@/lib/site';
+import { formatDateKST } from '../../utils/dateFormatter';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -50,6 +51,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const mentionedHeroes = extractMentionedHeroes(`${title} ${patch.title} ${plainBody}`);
   const canonicalUrl = buildCanonicalUrl(`/patch/${resolvedParams.id}`);
+  const dateLabel = formatDateKST(patch.published_at, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const ogImageUrl = buildCanonicalUrl(
+    `/api/og?type=patch&title=${encodeURIComponent(title)}&date=${encodeURIComponent(dateLabel)}`
+  );
 
   return {
     robots: {
@@ -71,6 +80,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     keywords: [
       "마블 라이벌즈 패치노트",
       "Marvel Rivals patch notes",
+      "마블 라이벌즈 한글",
       "히어로 밸런스",
       "스킬 버프",
       "스킬 너프",
@@ -85,7 +95,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: "패치로그",
       images: [
         {
-          url: DEFAULT_OG_IMAGE,
+          url: ogImageUrl,
           ...DEFAULT_OG_IMAGE_SIZE,
           alt: `${title} | 마블 라이벌즈 패치로그`,
         }
@@ -95,6 +105,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: `${title} | 마블 라이벌즈 패치로그`,
       description,
+      images: [ogImageUrl],
     }
   };
 }

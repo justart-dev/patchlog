@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPatchSitemapEntries } from "@/lib/patches";
 import { submitToIndexNow } from "@/lib/indexnow";
+import { ALL_HEROES } from "@/lib/hero-patches";
 
 export const maxDuration = 60;
 
@@ -29,6 +30,8 @@ export async function POST(request: Request) {
       paths = [
         "/",
         "/patch",
+        "/tier-list",
+        ...ALL_HEROES.map((hero) => `/hero/${hero.slug}`),
         ...patches.map((patch: { id: string }) => `/patch/${patch.id}`),
       ];
     } catch (error) {

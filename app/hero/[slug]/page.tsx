@@ -9,7 +9,7 @@ import {
   buildHeroPatchHistory,
   getHeroProfile,
 } from "@/lib/hero-patches";
-import { buildCanonicalUrl, DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_SIZE } from "@/lib/site";
+import { buildCanonicalUrl, DEFAULT_OG_IMAGE_SIZE } from "@/lib/site";
 import { BreadcrumbStructuredData } from "@/app/components/StructuredData";
 import { addStylesToHtml, sanitizeHtml } from "@/app/utils/htmlUtils";
 import { replaceEnglishTitles, wrapSkillsWithUnderline } from "@/app/utils/textReplacer";
@@ -63,6 +63,16 @@ export async function generateMetadata({ params }: HeroPageProps): Promise<Metad
   const title = `마블 라이벌즈 ${profile.koName} 패치 히스토리 · 티어`;
   const description = `${statSnippet}마블 라이벌즈 ${profile.koName}(${profile.name})의 역대 밸런스 버프·너프 패치 변경 내역을 한국어 스킬 단축키와 함께 정리했습니다.`;
   const canonicalUrl = buildCanonicalUrl(`/hero/${slug}`);
+  const ogParams = new URLSearchParams({
+    type: "hero",
+    slug,
+  });
+  if (tierMatch) {
+    ogParams.set("tier", tierMatch.tier.id);
+    ogParams.set("win", tierMatch.hero.winRate.toFixed(1));
+    ogParams.set("pick", tierMatch.hero.pickRate.toFixed(1));
+  }
+  const ogImageUrl = buildCanonicalUrl(`/api/og?${ogParams.toString()}`);
 
   return {
     robots: {
@@ -97,7 +107,7 @@ export async function generateMetadata({ params }: HeroPageProps): Promise<Metad
       type: "article",
       images: [
         {
-          url: DEFAULT_OG_IMAGE,
+          url: ogImageUrl,
           ...DEFAULT_OG_IMAGE_SIZE,
           alt: `${profile.koName} 패치 히스토리 - 패치로그`,
         },
@@ -107,6 +117,7 @@ export async function generateMetadata({ params }: HeroPageProps): Promise<Metad
       card: "summary_large_image",
       title: `${title} | 패치로그`,
       description,
+      images: [ogImageUrl],
     },
   };
 }

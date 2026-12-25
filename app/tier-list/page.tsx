@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildCanonicalUrl, DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_SIZE } from "@/lib/site";
+import { buildCanonicalUrl, DEFAULT_OG_IMAGE_SIZE } from "@/lib/site";
 import { TIER_SOURCE_URL } from "@/lib/tier-list";
 import { getTierList } from "@/lib/tier-list-source";
 import { TierListStructuredData } from "../components/StructuredData";
@@ -39,16 +39,23 @@ export const metadata: Metadata = {
   openGraph: {
     title: "마블 라이벌즈 티어 리스트 - 영웅 순위",
     description:
-      "승률과 픽률로 정리한 마블 라이벌즈 전 영웅 티어 리스트. 역할별 필터로 지금 메타를 확인하세요.",
+      "승률과 픽률로 정리한 마블 라이벌즈 전 영웅 티어 리스트. 역할별로 지금 메타의 주력 픽을 확인하세요.",
     url: buildCanonicalUrl("/tier-list"),
     type: "website",
     images: [
       {
-        url: DEFAULT_OG_IMAGE,
+        url: buildCanonicalUrl("/api/og?type=tier"),
         ...DEFAULT_OG_IMAGE_SIZE,
         alt: "마블 라이벌즈 티어 리스트 - 패치로그",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "마블 라이벌즈 티어 리스트 - 영웅 순위",
+    description:
+      "승률과 픽률로 정리한 마블 라이벌즈 전 영웅 티어 리스트. 역할별로 지금 메타의 주력 픽을 확인하세요.",
+    images: [buildCanonicalUrl("/api/og?type=tier")],
   },
 };
 
