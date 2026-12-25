@@ -26,14 +26,11 @@ export function Navbar() {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
 
-  const isHomeHero = pathname === "/";
-  const overHero = isHomeHero && !scrolled && !isMenuOpen;
-
   useEffect(() => {
     setMounted(true);
 
     const onScroll = () => {
-      setScrolled(window.scrollY > 24);
+      setScrolled(window.scrollY > 12);
     };
     onScroll();
 
@@ -60,10 +57,10 @@ export function Navbar() {
   return (
     <header
       ref={navRef}
-      className={`fixed inset-x-0 top-0 z-[100] transition-[background-color,border-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        overHero
-          ? "bg-transparent border-b border-transparent text-white"
-          : "bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--border-hairline)] text-[var(--text-primary)]"
+      className={`fixed inset-x-0 top-0 z-[100] text-[var(--text-primary)] transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        scrolled || isMenuOpen
+          ? "bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--border-hairline)]"
+          : "bg-transparent border-b border-transparent"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-6 sm:px-10">
@@ -96,13 +93,9 @@ export function Navbar() {
                   rel={item.blank ? "noopener noreferrer" : undefined}
                   prefetch={item.href === "/patch" ? false : undefined}
                   className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-sm type-sm font-semibold whitespace-nowrap transition-[color,background-color] duration-150 ${
-                    overHero
-                      ? isActive
-                        ? "text-white bg-white/12"
-                        : "text-white/75 hover:text-white hover:bg-white/10"
-                      : isActive
-                        ? "text-[var(--text-primary)] bg-[var(--bg-subtle)]"
-                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                    isActive
+                      ? "text-[var(--text-primary)] bg-[var(--bg-subtle)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   }`}
                 >
                   <span>{item.name}</span>
@@ -121,7 +114,7 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <ThemeToggle overHero={overHero} />
+          <ThemeToggle />
 
           {mounted ? (
             <div className="flex items-center">
@@ -129,11 +122,7 @@ export function Navbar() {
                 <SignInButton mode="modal">
                   <button
                     type="button"
-                    className={`h-9 px-4 type-sm font-bold rounded-sm transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
-                      overHero
-                        ? "bg-white text-[#111318] hover:bg-[var(--accent)] hover:text-white"
-                        : "bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:bg-[var(--accent)] hover:text-white"
-                    }`}
+                    className="h-9 px-4 type-sm font-bold rounded-sm bg-[var(--text-primary)] text-[var(--bg-canvas)] transition-[background-color,color,transform] duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98]"
                   >
                     로그인
                   </button>
@@ -154,18 +143,14 @@ export function Navbar() {
               </SignedIn>
             </div>
           ) : (
-            <div className="h-9 w-[72px] rounded-sm bg-white/10" />
+            <div className="h-9 w-[72px] rounded-sm bg-[var(--bg-subtle)]" />
           )}
 
           <div className="md:hidden flex items-center">
             <button
               type="button"
               onClick={() => setIsMenuOpen((prev) => !prev)}
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-sm transition-[background-color,color] duration-150 ${
-                overHero
-                  ? "text-white hover:bg-white/12"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-              }`}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-[background-color,color] duration-150"
               aria-expanded={isMenuOpen}
               aria-label={isMenuOpen ? "메뉴 닫기" : "메뉴 열기"}
             >
