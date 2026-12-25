@@ -47,9 +47,31 @@ export default function PatchDetailClient({
 }) {
   const router = useRouter();
   const [viewCount, setViewCount] = useState<number | null>(null);
+  const [readProgress, setReadProgress] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) {
+        setReadProgress(0);
+        return;
+      }
+      setReadProgress(Math.min(1, Math.max(0, window.scrollY / scrollable)));
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
   }, []);
 
   useEffect(() => {
@@ -70,157 +92,225 @@ export default function PatchDetailClient({
     });
   }, [patchDetail.id, patchDetail.view_count]);
 
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // 클립보드 권한이 거부된 환경은 조용히 무시
+    }
+  };
+
   return (
-    <div className="pt-24 pb-20">
-      <div className="mx-auto w-full max-w-[820px] px-6 sm:px-10">
-        <header className="pb-8 border-b border-[var(--border-hairline)]">
-          <h1 className="text-[clamp(1.875rem,3.8vw,2.875rem)] font-black tracking-[-0.025em] leading-[1.12] text-[var(--text-primary)] break-keep">
-            {replaceEnglishTitles(patchDetail.title)}
-          </h1>
+    <>
+      {/* Thin editorial reading progress rail under fixed header */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-x-0 top-16 z-[95] h-[2px] bg-transparent pointer-events-none"
+      >
+        <div
+          className="h-full origin-left bg-[var(--accent)] transition-transform duration-75 ease-out"
+          style={{ transform: `scaleX(${readProgress})` }}
+        />
+      </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 type-sm tabular-nums text-[var(--text-muted)]">
-            <time>
-              게시일{" "}
-              <span className="font-semibold text-[var(--text-primary)]">
-                {formatDateKST(patchDetail.published_at, {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </span>
-            </time>
-            <span aria-hidden="true">·</span>
-            <span>
-              조회수{" "}
-              <span className="font-semibold text-[var(--text-primary)]">
-                {viewCount !== null ? viewCount.toLocaleString("ko-KR") : "-"}
-              </span>
-            </span>
-          </div>
-        </header>
-
-        <article className="py-10 sm:py-12 border-b border-[var(--border-hairline)]">
-          <div className="patch-content prose prose-zinc dark:prose-invert max-w-none prose-h1:text-2xl prose-h1:font-black prose-h2:text-xl prose-h2:font-black prose-p:leading-relaxed prose-li:leading-relaxed prose-strong:text-[var(--accent)]">
-            {patchDetail.translated_ko ? (
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: sanitizeHtml(
-                    wrapSkillsWithUnderline(
-                      convertYouTubePreviewTags(
-                        addStylesToHtml(patchDetail.translated_ko)
-                      ),
-                      skillMap
-                    )
-                  ),
-                }}
-              />
-            ) : (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <div className="relative mb-6 h-12 w-12">
-                  <div className="absolute inset-0 rounded-full border-4 border-[var(--border-hairline)]" />
-                  <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-[var(--accent)]" />
-                </div>
-                <h2 className="type-body font-bold text-[var(--text-primary)] mb-2">
-                  번역을 준비하고 있습니다
-                </h2>
-                <p className="max-w-xs mx-auto type-sm text-[var(--text-muted)]">
-                  패치노트 번역이 완료되면 이 페이지에 바로 반영됩니다.
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-16 pt-8 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="pt-24 pb-20">
+        <div className="mx-auto w-full max-w-[820px] px-6 sm:px-10">
+          <div className="mb-6">
             <Link
               href="/patch"
               prefetch={false}
-              className="group inline-flex items-center gap-2 type-sm font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150"
+              className="group inline-flex items-center gap-1.5 type-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors duration-150"
             >
               <svg
-                className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-1"
+                className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-0.5"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 aria-hidden="true"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.2}
+                  d="M15 19l-7-7 7-7"
+                />
               </svg>
-              <span>패치노트 목록으로</span>
+              <span>패치 아카이브</span>
             </Link>
-
-            <a
-              href={patchDetail.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--text-primary)] text-[var(--bg-canvas)] type-sm font-bold rounded-sm hover:bg-[var(--accent)] hover:text-white transition-colors duration-150"
-            >
-              <span>영문 원문 보기</span>
-            </a>
           </div>
-        </article>
 
-        {/* Prev / Next Navigation */}
-        <nav
-          aria-label="이전 및 다음 패치노트"
-          className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] border-b border-[var(--border-hairline)]"
-        >
-          {navigation.newer ? (
-            <button
-              type="button"
-              onClick={() => router.push(`/patch/${navigation.newer!.id}`)}
-              className="group py-6 sm:pr-6 text-left transition-colors duration-150 hover:text-[var(--accent)]"
-            >
-              <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">다음 패치</p>
-              <p className="type-body font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] truncate transition-colors duration-150">
-                {replaceEnglishTitles(navigation.newer.title)}
-              </p>
-            </button>
-          ) : (
-            <div className="py-6 sm:pr-6 opacity-50">
-              <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">최신 패치</p>
-              <p className="type-body text-[var(--text-muted)]">더 최신 패치노트가 없습니다.</p>
-            </div>
-          )}
+          <header className="pb-8 border-b border-[var(--border-hairline)]">
+            <h1 className="text-[clamp(1.875rem,3.8vw,2.875rem)] font-black tracking-[-0.025em] leading-[1.12] text-[var(--text-primary)] break-keep">
+              {replaceEnglishTitles(patchDetail.title)}
+            </h1>
 
-          {navigation.older ? (
-            <button
-              type="button"
-              onClick={() => router.push(`/patch/${navigation.older!.id}`)}
-              className="group py-6 sm:pl-6 text-left transition-colors duration-150 hover:text-[var(--accent)]"
-            >
-              <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">이전 패치</p>
-              <p className="type-body font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] truncate transition-colors duration-150">
-                {replaceEnglishTitles(navigation.older.title)}
-              </p>
-            </button>
-          ) : (
-            <div className="py-6 sm:pl-6 opacity-50">
-              <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">가장 오래된 패치</p>
-              <p className="type-body text-[var(--text-muted)]">더 이전 패치노트가 없습니다.</p>
-            </div>
-          )}
-        </nav>
-
-        {/* Comments Section */}
-        <section id="comments" className="pt-10">
-          <ErrorBoundary
-            fallback={
-              <div className="py-10 text-center text-[var(--text-muted)]">
-                <p className="mb-4 type-sm font-semibold">댓글을 불러오는 중 오류가 발생했습니다.</p>
-                <button
-                  type="button"
-                  onClick={() => window.location.reload()}
-                  className="px-5 py-2.5 surface-panel rounded-sm type-sm font-semibold text-[var(--text-primary)]"
-                >
-                  다시 시도
-                </button>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 type-sm tabular-nums text-[var(--text-muted)]">
+                <time>
+                  게시일{" "}
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {formatDateKST(patchDetail.published_at, {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </span>
+                </time>
+                <span aria-hidden="true">·</span>
+                <span>
+                  조회수{" "}
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {viewCount !== null ? viewCount.toLocaleString("ko-KR") : "-"}
+                  </span>
+                </span>
               </div>
-            }
+
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 type-sm font-semibold text-[var(--text-secondary)] transition-[color,border-color] duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              >
+                {copied ? "링크 복사됨" : "링크 복사"}
+              </button>
+            </div>
+          </header>
+
+          <article className="py-10 sm:py-12 border-b border-[var(--border-hairline)]">
+            <div className="patch-content max-w-none">
+              {patchDetail.translated_ko ? (
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: sanitizeHtml(
+                      wrapSkillsWithUnderline(
+                        convertYouTubePreviewTags(
+                          addStylesToHtml(patchDetail.translated_ko)
+                        ),
+                        skillMap
+                      )
+                    ),
+                  }}
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center py-20 text-center">
+                  <div className="relative mb-6 h-12 w-12">
+                    <div className="absolute inset-0 rounded-full border-4 border-[var(--border-hairline)]" />
+                    <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-[var(--accent)]" />
+                  </div>
+                  <h2 className="type-body font-bold text-[var(--text-primary)] mb-2">
+                    번역을 준비하고 있습니다
+                  </h2>
+                  <p className="max-w-xs mx-auto type-sm text-[var(--text-muted)]">
+                    패치노트 번역이 완료되면 이 페이지에 바로 반영됩니다.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-16 pt-8 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <Link
+                href="/patch"
+                prefetch={false}
+                className="group inline-flex items-center gap-2 type-sm font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150"
+              >
+                <svg
+                  className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-1"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>패치노트 목록으로</span>
+              </Link>
+
+              <a
+                href={patchDetail.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative inline-flex items-center gap-2 overflow-hidden px-5 py-2.5 bg-[var(--text-primary)] text-[var(--bg-canvas)] type-sm font-bold rounded-sm transition-[color,transform] duration-200 hover:text-white active:scale-[0.98]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 origin-bottom scale-y-0 bg-[var(--accent)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
+                />
+                <span className="relative z-10">영문 원문 보기</span>
+                <span aria-hidden="true" className="relative z-10 text-xs">
+                  ↗
+                </span>
+              </a>
+            </div>
+          </article>
+
+          {/* Prev / Next Navigation */}
+          <nav
+            aria-label="이전 및 다음 패치노트"
+            className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] border-b border-[var(--border-hairline)]"
           >
-            <CommentSection patchLogId={patchDetail.id} />
-          </ErrorBoundary>
-        </section>
+            {navigation.newer ? (
+              <button
+                type="button"
+                onClick={() => router.push(`/patch/${navigation.newer!.id}`)}
+                className="group py-6 px-3 -mx-3 sm:px-0 sm:mx-0 sm:pr-6 text-left transition-colors duration-150 hover:bg-[var(--bg-surface)]"
+              >
+                <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">
+                  ← 다음 패치
+                </p>
+                <p className="type-body font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] truncate transition-colors duration-150">
+                  {replaceEnglishTitles(navigation.newer.title)}
+                </p>
+              </button>
+            ) : (
+              <div className="py-6 sm:pr-6 opacity-50">
+                <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">최신 패치</p>
+                <p className="type-body text-[var(--text-muted)]">더 최신 패치노트가 없습니다.</p>
+              </div>
+            )}
+
+            {navigation.older ? (
+              <button
+                type="button"
+                onClick={() => router.push(`/patch/${navigation.older!.id}`)}
+                className="group py-6 px-3 -mx-3 sm:px-0 sm:mx-0 sm:pl-6 text-left sm:text-right transition-colors duration-150 hover:bg-[var(--bg-surface)]"
+              >
+                <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">
+                  이전 패치 →
+                </p>
+                <p className="type-body font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] truncate transition-colors duration-150">
+                  {replaceEnglishTitles(navigation.older.title)}
+                </p>
+              </button>
+            ) : (
+              <div className="py-6 sm:pl-6 sm:text-right opacity-50">
+                <p className="type-sm font-semibold text-[var(--text-muted)] mb-1">가장 오래된 패치</p>
+                <p className="type-body text-[var(--text-muted)]">더 이전 패치노트가 없습니다.</p>
+              </div>
+            )}
+          </nav>
+
+          {/* Comments Section */}
+          <section id="comments" className="pt-10">
+            <ErrorBoundary
+              fallback={
+                <div className="py-10 text-center text-[var(--text-muted)]">
+                  <p className="mb-4 type-sm font-semibold">댓글을 불러오는 중 오류가 발생했습니다.</p>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="px-5 py-2.5 surface-panel rounded-sm type-sm font-semibold text-[var(--text-primary)]"
+                  >
+                    다시 시도
+                  </button>
+                </div>
+              }
+            >
+              <CommentSection patchLogId={patchDetail.id} />
+            </ErrorBoundary>
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

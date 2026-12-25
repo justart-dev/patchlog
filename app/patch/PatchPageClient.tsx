@@ -5,6 +5,7 @@ import { PatchList, type PatchLog } from "../components/patchList";
 import StatusDisplay from "../components/StatusDisplay";
 import { useUser, SignInButton } from "@clerk/nextjs";
 import { formatDateKST, getKSTDayOfWeek } from "../utils/dateFormatter";
+import { replaceEnglishTitles } from "../utils/textReplacer";
 import type { LatestVideo } from "@/lib/marvel-latest-video";
 
 interface PatchPageClientProps {
@@ -13,15 +14,37 @@ interface PatchPageClientProps {
   loadError?: string | null;
 }
 
+type PatchCategory = "all" | "balance" | "patch" | "vision";
+
+const CATEGORY_FILTERS: { id: PatchCategory; label: string }[] = [
+  { id: "all", label: "전체" },
+  { id: "balance", label: "밸런스" },
+  { id: "patch", label: "패치노트" },
+  { id: "vision", label: "개발자 노트" },
+];
+
 const dayLabels = ["일", "월", "화", "수", "목", "금", "토"];
+
+function classifyPatch(title: string): Exclude<PatchCategory, "all"> {
+  const normalized = `${title} ${replaceEnglishTitles(title)}`.toLowerCase();
+  if (/밸런스|balance/.test(normalized)) return "balance";
+  if (/개발자|dev\s*vision|art\s*vision|비전/.test(normalized)) return "vision";
+  return "patch";
+}
 
 function PatternAnalysisContent({ patchLogs }: { patchLogs: PatchLog[] }) {
   const updateStats = useMemo(() => {
     if (!patchLogs || patchLogs.length === 0) {
-      return { totalCount: 0, recentCount: 0, dayCounts: Array(7).fill(0), topDayCount: 0 };
+      return {
+        totalCount: 0,
+        recentCount: 0,
+        dayCounts: Array(7).fill(0) as number[],
+        topDayCount: 0,
+        topDayLabel: "",
+      };
     }
     const recentLogs = patchLogs.slice(0, 30);
-    const dayCounts = Array(7).fill(0);
+    const dayCounts = Array(7).fill(0) as number[];
     for (const log of recentLogs) {
       const day = getKSTDayOfWeek(log.published_at);
       dayCounts[day] += 1;
@@ -35,27 +58,46 @@ function PatternAnalysisContent({ patchLogs }: { patchLogs: PatchLog[] }) {
       recentCount: recentLogs.length,
       dayCounts,
       topDayCount: dayCounts[topDayIndex],
+      topDayLabel: dayCounts[topDayIndex] > 0 ? dayLabels[topDayIndex] : "",
     };
   }, [patchLogs]);
 
   return (
     <div>
-      <div className="flex items-end justify-between h-32 gap-2.5 mb-3">
+      <div className="flex items-end justify-between h-36 gap-2 mb-3">
         {dayLabels.map((day, index) => {
           const dayCount = updateStats.dayCounts[index] ?? 0;
-          const height = Math.max(12, (dayCount / (updateStats.topDayCount || 1)) * 100);
+          const height =
+            dayCount === 0
+              ? 8
+              : Math.max(18, (dayCount / (updateStats.topDayCount || 1)) * 100);
           const isPeak = dayCount > 0 && dayCount === updateStats.topDayCount;
           return (
             <div key={day} className="flex-1 flex flex-col items-center">
-              <div className="w-full bg-[var(--bg-subtle)] rounded-t-sm relative flex items-end justify-center overflow-hidden h-24">
+              <span
+                className={`mb-1.5 text-xs font-bold tabular-nums ${
+                  isPeak ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+                }`}
+              >
+                {dayCount > 0 ? dayCount : "·"}
+              </span>
+              <div className="w-full bg-[var(--bg-subtle)] rounded-t-[2px] relative flex items-end justify-center overflow-hidden h-24">
                 <div
                   className={`w-full transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isPeak ? "bg-[var(--accent)]" : "bg-[var(--text-primary)]"
+                    isPeak
+                      ? "bg-[var(--accent)]"
+                      : dayCount > 0
+                        ? "bg-[var(--text-primary)]"
+                        : "bg-[var(--border-hairline)]"
                   }`}
                   style={{ height: `${height}%` }}
                 />
               </div>
-              <span className="mt-2 type-sm font-semibold tabular-nums text-[var(--text-muted)]">
+              <span
+                className={`mt-2 type-sm font-semibold tabular-nums ${
+                  isPeak ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"
+                }`}
+              >
                 {day}
               </span>
             </div>
@@ -63,6 +105,14 @@ function PatternAnalysisContent({ patchLogs }: { patchLogs: PatchLog[] }) {
         })}
       </div>
       <p className="type-sm tabular-nums text-[var(--text-muted)]">
+        {updateStats.topDayLabel ? (
+          <>
+            <span className="font-semibold text-[var(--text-primary)]">
+              {updateStats.topDayLabel}요일
+            </span>{" "}
+            집중 ·{" "}
+          </>
+        ) : null}
         최근 {updateStats.recentCount}건 기준 (한국시간)
       </p>
     </div>
@@ -77,6 +127,9 @@ export default function PatchPageClient({
   const { isSignedIn, isLoaded } = useUser();
 
   const [mounted, setMounted] = useState(false);
+  const [category, setCategory] = useState<PatchCategory>("all");
+  const [query, setQuery] = useState("");
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -88,6 +141,41 @@ export default function PatchPageClient({
     if (!patchLogs || patchLogs.length === 0) return null;
     return new Date(Math.max(...patchLogs.map((log) => new Date(log.published_at).getTime())));
   }, [patchLogs]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<PatchCategory, number> = {
+      all: patchLogs.length,
+      balance: 0,
+      patch: 0,
+      vision: 0,
+    };
+    for (const log of patchLogs) {
+      counts[classifyPatch(log.title)] += 1;
+    }
+    return counts;
+  }, [patchLogs]);
+
+  const filteredLogs = useMemo(() => {
+    const trimmed = query.trim().toLowerCase();
+    return patchLogs.filter((log) => {
+      if (category !== "all" && classifyPatch(log.title) !== category) {
+        return false;
+      }
+      if (!trimmed) return true;
+      const localized = replaceEnglishTitles(log.title).toLowerCase();
+      return (
+        localized.includes(trimmed) ||
+        log.title.toLowerCase().includes(trimmed) ||
+        formatDateKST(log.published_at, {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).includes(trimmed)
+      );
+    });
+  }, [patchLogs, category, query]);
+
+  const isFiltered = category !== "all" || query.trim().length > 0;
 
   if (loadError) {
     return (
@@ -187,11 +275,88 @@ export default function PatchPageClient({
                   최신 업데이트 기록
                 </h2>
                 <span className="type-sm tabular-nums text-[var(--text-muted)]">
-                  최근 {patchLogs.length}건
+                  {isFiltered
+                    ? `${filteredLogs.length}건 일치 · 최근 ${patchLogs.length}건 중`
+                    : `최근 ${patchLogs.length}건`}
                 </span>
               </div>
 
-              <PatchList patchLogs={patchLogs} />
+              {/* Connected Category Filter + Instant Search */}
+              <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                  role="tablist"
+                  aria-label="패치 분류 필터"
+                  className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex sm:self-start rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 gap-1 sm:gap-0"
+                >
+                  {CATEGORY_FILTERS.map((filter) => {
+                    const isActive = category === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setCategory(filter.id)}
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-1.5 type-sm font-semibold transition-[background-color,color] duration-150 ${
+                          isActive
+                            ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
+                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        }`}
+                      >
+                        <span>{filter.label}</span>
+                        <span className="tabular-nums text-xs text-[var(--text-muted)]">
+                          {categoryCounts[filter.id]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative w-full sm:w-56">
+                  <svg
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"
+                    />
+                  </svg>
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="패치·시즌 검색"
+                    aria-label="패치노트 검색"
+                    className="w-full rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-2 pl-9 pr-3 type-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 focus:border-[var(--border-strong)] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {filteredLogs.length > 0 ? (
+                <PatchList patchLogs={filteredLogs} highlightLatest={!isFiltered} />
+              ) : (
+                <div className="border-y border-[var(--border-hairline)] py-14 text-center">
+                  <p className="type-body font-bold text-[var(--text-primary)]">
+                    조건에 맞는 패치노트가 없습니다
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory("all");
+                      setQuery("");
+                    }}
+                    className="mt-4 px-4 py-2 surface-panel rounded-sm type-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors duration-150"
+                  >
+                    필터 초기화
+                  </button>
+                </div>
+              )}
 
               <div className="flex justify-center pt-10">
                 <button

@@ -67,7 +67,7 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-6 sm:px-10">
-        <div className="flex items-center gap-8 min-w-0">
+        <div className="flex h-full items-center gap-9 min-w-0">
           <Link
             href="/"
             className="inline-flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-sm"
@@ -95,24 +95,32 @@ export function Navbar() {
                   target={item.blank ? "_blank" : "_self"}
                   rel={item.blank ? "noopener noreferrer" : undefined}
                   prefetch={item.href === "/patch" ? false : undefined}
-                  className={`relative px-3.5 py-2 type-sm font-semibold whitespace-nowrap rounded-sm transition-[color,background-color] duration-150 ${
+                  className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-sm type-sm font-semibold whitespace-nowrap transition-[color,background-color] duration-150 ${
                     overHero
                       ? isActive
                         ? "text-white bg-white/12"
-                        : "text-white/80 hover:text-white hover:bg-white/10"
+                        : "text-white/75 hover:text-white hover:bg-white/10"
                       : isActive
                         ? "text-[var(--text-primary)] bg-[var(--bg-subtle)]"
-                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]/70"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   }`}
                 >
-                  {item.name}
+                  <span>{item.name}</span>
+                  {item.blank ? (
+                    <span
+                      aria-hidden="true"
+                      className="text-[11px] opacity-60 leading-none"
+                    >
+                      ↗
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <ThemeToggle overHero={overHero} />
 
           {mounted ? (
@@ -124,7 +132,7 @@ export function Navbar() {
                     className={`h-9 px-4 type-sm font-bold rounded-sm transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
                       overHero
                         ? "bg-white text-[#111318] hover:bg-[var(--accent)] hover:text-white"
-                        : "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
+                        : "bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:bg-[var(--accent)] hover:text-white"
                     }`}
                   >
                     로그인
@@ -176,9 +184,9 @@ export function Navbar() {
       {isMenuOpen && (
         <nav
           aria-label="모바일 메뉴"
-          className="md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-3"
+          className="md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-4 shadow-lg"
         >
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col divide-y divide-[var(--border-hairline)]">
             {navItems.map((item) => {
               const isActive =
                 item.href === "/"
@@ -192,14 +200,19 @@ export function Navbar() {
                   target={item.blank ? "_blank" : "_self"}
                   rel={item.blank ? "noopener noreferrer" : undefined}
                   prefetch={item.href === "/patch" ? false : undefined}
-                  className={`flex w-full items-center px-3 py-2.5 rounded-sm type-sm font-semibold transition-[background-color,color] duration-150 ${
+                  className={`flex w-full items-center justify-between py-3 pl-3 type-sm font-semibold border-l-2 transition-colors duration-150 ${
                     isActive
-                      ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                      ? "border-[var(--accent)] text-[var(--text-primary)]"
+                      : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  {item.name}
+                  <span>{item.name}</span>
+                  {item.blank ? (
+                    <span aria-hidden="true" className="text-[var(--text-muted)]">
+                      ↗
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}

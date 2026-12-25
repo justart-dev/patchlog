@@ -5,16 +5,16 @@
 :root {
   --bg-canvas: #f7f7f5;
   --bg-surface: #ffffff;
-  --bg-subtle: #efeff2;
+  --bg-subtle: #eeeff2;
   --header-bg: rgba(247, 247, 245, 0.94);
   --text-primary: #111318;
-  --text-secondary: #3f4554;
-  --text-muted: #5a6173;
-  --border-hairline: #e2e4ea;
-  --border-strong: #c8ccd6;
+  --text-secondary: #3b4150;
+  --text-muted: #596073;
+  --border-hairline: #e0e2e8;
+  --border-strong: #c2c6d2;
   --accent: #e11d38;
   --accent-hover: #be122d;
-  --accent-surface: rgba(225, 29, 56, 0.1);
+  --accent-surface: rgba(225, 29, 56, 0.09);
   --semantic-buff: #1d4ed8;
   --semantic-buff-surface: rgba(37, 99, 235, 0.12);
   --semantic-nerf: #be122d;
@@ -40,13 +40,13 @@
 .dark {
   --bg-canvas: #0b0d12;
   --bg-surface: #121620;
-  --bg-subtle: #181d2a;
-  --header-bg: rgba(11, 13, 18, 0.94);
+  --bg-subtle: #171c28;
+  --header-bg: rgba(11, 13, 18, 0.92);
   --text-primary: #f4f5f8;
   --text-secondary: #c8cdd9;
   --text-muted: #98a0b3;
-  --border-hairline: #232938;
-  --border-strong: #374056;
+  --border-hairline: #232a3a;
+  --border-strong: #394359;
   --accent: #f43f5e;
   --accent-hover: #e11d38;
   --accent-surface: rgba(244, 63, 94, 0.14);
@@ -114,6 +114,11 @@ samp {
 ::selection {
   background-color: var(--accent);
   color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Reduced motion: keep functional focus/state signals, drop movement */
@@ -234,11 +239,61 @@ samp {
   border-top-color: var(--border-hairline) !important;
 }
 
-/* Patch content typography consistency */
+/* Patch content editorial typography */
+.patch-content h1,
+.patch-content h2,
+.patch-content h3 {
+  color: var(--text-primary) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  word-break: keep-all;
+}
+
+.patch-content h2 {
+  margin-top: 2.25rem !important;
+  margin-bottom: 0.75rem !important;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.patch-content h3 {
+  margin-top: 1.5rem !important;
+  margin-bottom: 0.5rem !important;
+}
+
 .patch-content p,
 .patch-content li {
-  font-size: var(--text-body);
-  line-height: 1.7;
+  font-size: var(--text-body) !important;
+  line-height: 1.72 !important;
+  color: var(--text-secondary) !important;
+}
+
+.patch-content ul,
+.patch-content ol {
+  margin: 0.75rem 0 1.25rem !important;
+}
+
+.patch-content img {
+  border-radius: 0.25rem !important;
+  border: 1px solid var(--border-hairline) !important;
+  box-shadow: none !important;
+}
+
+.patch-content blockquote {
+  border-radius: 0 0.25rem 0.25rem 0 !important;
+  border-left: 3px solid var(--accent) !important;
+  background: var(--bg-subtle) !important;
+  box-shadow: none !important;
+}
+
+.patch-content hr {
+  border-top: 1px solid var(--border-hairline) !important;
+  margin: 2.25rem 0 !important;
+}
+
+.patch-content table {
+  border-radius: 0.25rem !important;
+  border-color: var(--border-hairline) !important;
 }
 
 table {

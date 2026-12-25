@@ -17,9 +17,13 @@ export interface PatchLog {
 
 interface PatchListProps {
   patchLogs: PatchLog[];
+  highlightLatest?: boolean;
 }
 
-export const PatchList = memo(function PatchList({ patchLogs }: PatchListProps) {
+export const PatchList = memo(function PatchList({
+  patchLogs,
+  highlightLatest = false,
+}: PatchListProps) {
   const formattedPatchLogs = useMemo(() => {
     return patchLogs.map((log) => {
       const formattedDate = formatDateKST(log.published_at, {
@@ -45,43 +49,66 @@ export const PatchList = memo(function PatchList({ patchLogs }: PatchListProps) 
   }, [patchLogs]);
 
   return (
-    <ol className="border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
-      {formattedPatchLogs.map((log) => (
-        <li key={log.id}>
-          <Link
-            href={`/patch/${log.id}`}
-            className="group flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 py-5 px-2 -mx-2 rounded-sm transition-colors duration-150 hover:bg-[var(--bg-surface)]"
-          >
-            <time
-              className="sm:w-28 shrink-0 type-sm font-semibold tabular-nums whitespace-nowrap text-[var(--text-muted)]"
-              title={log.formattedDate}
+    <ol className="border-y border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+      {formattedPatchLogs.map((log, index) => {
+        const isLatest = highlightLatest && index === 0;
+        return (
+          <li key={log.id}>
+            <Link
+              href={`/patch/${log.id}`}
+              className={`group flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 py-4 sm:py-5 px-3 -mx-3 sm:px-4 sm:-mx-4 rounded-sm border-l-2 transition-[background-color,border-color] duration-150 hover:bg-[var(--bg-surface)] ${
+                isLatest
+                  ? "border-[var(--accent)] bg-[var(--bg-surface)]"
+                  : "border-transparent hover:border-[var(--border-strong)]"
+              }`}
             >
-              {log.dateLabel}
-            </time>
+              <time
+                className={`sm:w-28 shrink-0 type-sm font-semibold tabular-nums whitespace-nowrap ${
+                  isLatest ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+                }`}
+                title={log.formattedDate}
+              >
+                {log.dateLabel}
+              </time>
 
-            <span className="min-w-0 flex-1">
-              <span className="block type-body font-bold text-[var(--text-primary)] tracking-tight group-hover:text-[var(--accent)] transition-colors duration-150 truncate">
-                {replaceEnglishTitles(log.title)}
-              </span>
-              {typeof log.view_count === "number" ? (
-                <span className="block mt-0.5 type-sm tabular-nums text-[var(--text-muted)]">
-                  조회 {log.view_count.toLocaleString("ko-KR")}
+              <span className="min-w-0 flex-1">
+                <span
+                  className={`block type-body tracking-tight group-hover:text-[var(--accent)] transition-colors duration-150 truncate ${
+                    isLatest
+                      ? "font-extrabold text-[var(--text-primary)]"
+                      : "font-bold text-[var(--text-primary)]"
+                  }`}
+                >
+                  {replaceEnglishTitles(log.title)}
                 </span>
-              ) : null}
-            </span>
+              </span>
 
-            <svg
-              className="hidden sm:block w-4 h-4 shrink-0 text-[var(--text-muted)] transition-[transform,color] duration-150 group-hover:translate-x-1 group-hover:text-[var(--accent)]"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-            </svg>
-          </Link>
-        </li>
-      ))}
+              <span className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                {typeof log.view_count === "number" ? (
+                  <span className="type-sm tabular-nums text-[var(--text-muted)] whitespace-nowrap">
+                    조회 {log.view_count.toLocaleString("ko-KR")}
+                  </span>
+                ) : null}
+
+                <svg
+                  className="hidden sm:block w-4 h-4 shrink-0 text-[var(--text-muted)] transition-[transform,color] duration-150 group-hover:translate-x-1 group-hover:text-[var(--accent)]"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2.5}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
     </ol>
   );
 });

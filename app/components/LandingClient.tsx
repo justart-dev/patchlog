@@ -273,11 +273,15 @@ export default function LandingClient() {
               <Link
                 href="/patch"
                 prefetch={false}
-                className="group inline-flex items-center gap-3 rounded-sm bg-[var(--accent)] px-7 py-3.5 type-sm font-bold text-white transition-[background-color,transform] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.98]"
+                className="group relative inline-flex items-center gap-3 overflow-hidden rounded-sm bg-[var(--accent)] px-7 py-3.5 type-sm font-bold text-white transition-[transform] duration-150 active:scale-[0.98]"
               >
-                <span>최신 패치노트 보기</span>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 origin-bottom scale-y-0 bg-[var(--accent-hover)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
+                />
+                <span className="relative z-10">최신 패치노트 보기</span>
                 <svg
-                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
+                  className="relative z-10 h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -310,20 +314,20 @@ export default function LandingClient() {
               공식 패치노트가 올라올 때마다 원문을 찾아 번역기를 돌리지 않아도 되도록 수집부터 용어 검수, 게시까지 전 과정을 자동화해 운영합니다.
             </p>
 
-            <div className="mt-10 pt-8 border-t border-[var(--border-hairline)] grid grid-cols-2 gap-6">
-              <div>
+            <div className="mt-10 pt-8 border-t border-[var(--border-hairline)] grid grid-cols-2 divide-x divide-[var(--border-hairline)]">
+              <div className="pr-6">
                 <p className="type-heading font-black tabular-nums text-[var(--text-primary)]">
                   12시간
                 </p>
-                <p className="mt-1 type-sm text-[var(--text-muted)]">
+                <p className="mt-1.5 type-sm text-[var(--text-muted)]">
                   공식 피드 자동 추적 주기
                 </p>
               </div>
-              <div>
+              <div className="pl-6">
                 <p className="type-heading font-black tabular-nums text-[var(--text-primary)]">
                   560+
                 </p>
-                <p className="mt-1 type-sm text-[var(--text-muted)]">
+                <p className="mt-1.5 type-sm text-[var(--text-muted)]">
                   DB 스킬 · 단축키 용어 매핑
                 </p>
               </div>
@@ -331,12 +335,16 @@ export default function LandingClient() {
           </div>
 
           {/* Right Open Hairline Broadsheet Ledger */}
-          <div className="lg:col-span-7 border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+          <div className="lg:col-span-7 border-y border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
             {EDITORIAL_PILLARS.map((pillar) => (
               <div
                 key={pillar.title}
-                className="py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8 items-start"
+                className="group relative py-8 sm:py-10 px-4 -mx-4 sm:px-5 sm:-mx-5 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8 items-start rounded-sm transition-colors duration-150 hover:bg-[var(--bg-surface)]"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 top-8 bottom-8 w-[2px] scale-y-0 bg-[var(--accent)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
+                />
                 <h3 className="sm:col-span-5 type-body font-extrabold text-[var(--text-primary)] break-keep">
                   {pillar.title}
                 </h3>
@@ -371,15 +379,15 @@ export default function LandingClient() {
             {ARCHITECTURE_STAGES.map((stage, index) => (
               <li
                 key={stage.step}
-                className={`relative flex flex-col p-6 ${
+                className={`group relative flex flex-col p-6 transition-colors duration-150 hover:bg-[var(--bg-canvas)] ${
                   stage.highlight
                     ? "z-10 shadow-[inset_0_0_0_1px_var(--accent)]"
                     : ""
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 mb-5">
+                <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
                   <span
-                    className={`type-sm font-bold tabular-nums ${
+                    className={`type-sm font-bold tabular-nums tracking-tight ${
                       stage.highlight ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
                     }`}
                   >
@@ -387,7 +395,7 @@ export default function LandingClient() {
                   </span>
                   {index < ARCHITECTURE_STAGES.length - 1 ? (
                     <svg
-                      className="hidden lg:block h-4 w-4 text-[var(--border-strong)] shrink-0"
+                      className="hidden lg:block h-3.5 w-3.5 text-[var(--border-strong)] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -396,7 +404,7 @@ export default function LandingClient() {
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        strokeWidth={2}
+                        strokeWidth={2.2}
                         d="M9 5l7 7-7 7"
                       />
                     </svg>
@@ -424,9 +432,14 @@ export default function LandingClient() {
               className="relative isolate lg:col-span-4 flex flex-col justify-between overflow-hidden px-6 pt-6 pb-5 sm:px-7 min-h-[340px] sm:min-h-[380px] lg:min-h-[450px] transition-[background-color] duration-300"
               style={{ backgroundColor: activeHero.stageBg }}
             >
+              {/* Art-directed radial studio lighting behind character */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-0 [background:radial-gradient(circle_at_50%_46%,rgba(255,255,255,0.18)_0%,rgba(255,255,255,0.03)_48%,rgba(0,0,0,0.34)_100%)]"
+              />
               <span
                 aria-hidden="true"
-                className="pointer-events-none select-none absolute -top-3 left-3 text-[clamp(4.75rem,8.5vw,7rem)] font-black leading-none tracking-[-0.06em] text-white/[0.11] z-0"
+                className="pointer-events-none select-none absolute -top-3 left-3 text-[clamp(4.75rem,8.5vw,7rem)] font-black leading-none tracking-[-0.06em] text-white/[0.12] z-0"
               >
                 {activeHero.watermark}
               </span>
@@ -444,7 +457,7 @@ export default function LandingClient() {
                     alt={activeHero.imageAlt}
                     fill
                     sizes="(min-width: 1024px) 360px, 300px"
-                    className="object-contain object-bottom drop-shadow-[0_22px_28px_rgba(0,0,0,0.42)]"
+                    className="object-contain object-bottom drop-shadow-[0_24px_30px_rgba(0,0,0,0.48)] transition-opacity duration-200"
                   />
                 </div>
               </div>
@@ -454,7 +467,7 @@ export default function LandingClient() {
                 <div
                   role="tablist"
                   aria-label="영웅 예시 선택"
-                  className="inline-flex rounded-sm bg-black/25 p-1"
+                  className="inline-flex rounded-sm bg-black/30 p-1 backdrop-blur-sm"
                 >
                   {HERO_SAMPLES.map((hero) => {
                     const selected = hero.id === activeHero.id;
@@ -467,7 +480,7 @@ export default function LandingClient() {
                         onClick={() => setSelectedHeroId(hero.id)}
                         className={`px-3 py-1 rounded-[3px] type-sm font-bold transition-[background-color,color] duration-150 ${
                           selected
-                            ? "bg-white text-[#111318]"
+                            ? "bg-white text-[#111318] shadow-sm"
                             : "text-white/80 hover:text-white"
                         }`}
                       >
@@ -661,11 +674,15 @@ export default function LandingClient() {
               <Link
                 href="/patch"
                 prefetch={false}
-                className="group inline-flex items-center gap-3 rounded-sm bg-white px-7 py-3.5 type-sm font-bold text-[#111318] transition-[background-color,color,transform] duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98]"
+                className="group relative inline-flex items-center gap-3 overflow-hidden rounded-sm bg-white px-7 py-3.5 type-sm font-bold text-[#111318] transition-[color,transform] duration-200 hover:text-white active:scale-[0.98]"
               >
-                <span>패치노트 보러 가기</span>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 origin-bottom scale-y-0 bg-[var(--accent)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
+                />
+                <span className="relative z-10">패치노트 보러 가기</span>
                 <svg
-                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
+                  className="relative z-10 h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
