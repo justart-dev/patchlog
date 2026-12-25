@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { HeroEnergyCanvas } from "./HeroEnergyCanvas";
 
 type TextSegment =
   | { type: "text"; text: string }
@@ -233,203 +234,160 @@ function renderDirectionHighlight(word: "증가" | "감소") {
 export default function LandingClient() {
   const [selectedHeroId, setSelectedHeroId] = useState(HERO_SAMPLES[0].id);
   const [viewMode, setViewMode] = useState<"patchlog" | "raw">("patchlog");
-  const posterStageRef = useRef<HTMLDivElement>(null);
 
   const activeHero =
     HERO_SAMPLES.find((hero) => hero.id === selectedHeroId) ?? HERO_SAMPLES[0];
 
-  const handlePosterPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = posterStageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-    el.style.setProperty("--px", nx.toFixed(3));
-    el.style.setProperty("--py", ny.toFixed(3));
-  };
-
-  const handlePosterPointerLeave = () => {
-    const el = posterStageRef.current;
-    if (!el) return;
-    el.style.setProperty("--px", "0");
-    el.style.setProperty("--py", "0");
-  };
-
   return (
     <>
-      {/* SECTION 1: LAYERED-DEPTH EDITORIAL POSTER HERO (MONUMENTAL TYPE BEHIND IRON MAN CUTOUT) */}
-      <section className="relative overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] pt-20 sm:pt-24">
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-10">
-          {/* Layered Depth Poster Stage */}
-          <div
-            ref={posterStageRef}
-            onPointerMove={handlePosterPointerMove}
-            onPointerLeave={handlePosterPointerLeave}
-            style={{ "--px": "0", "--py": "0" } as React.CSSProperties}
-            className="relative isolate flex min-h-[390px] sm:min-h-[470px] lg:min-h-[520px] items-center justify-center overflow-hidden"
-          >
-            {/* Plane 0a: Masked Swiss architectural drafting grid */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hero-poster-grid hero-grid-anim z-0 transition-transform duration-300 ease-out"
-              style={{
-                transform: "translate3d(calc(var(--px) * -4px), calc(var(--py) * -3px), 0)",
-              }}
+      {/* SECTION 1: FULL-BLEED LAYERED-DEPTH EDITORIAL POSTER HERO */}
+      <section className="relative isolate w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+        {/* Full-Bleed Backdrop Layer (bleeds edge-to-edge from y=0 behind borderless header) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hero-poster-grid hero-grid-anim z-0"
+        />
+
+        {/* Breathing editorial studio backlight (crimson core + warm gold Stark arc reflection) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 h-[420px] w-[520px] sm:h-[540px] sm:w-[760px] rounded-full opacity-25 dark:opacity-35 blur-3xl [background:radial-gradient(ellipse_at_center,rgba(225,29,56,0.56)_0%,rgba(245,158,11,0.22)_38%,transparent_72%)] hero-glow-anim z-0"
+        />
+
+        {/* Full-Bleed Swiss-Stark precision concentric rings & diagonal crimson slash */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 680"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+          className="pointer-events-none select-none absolute inset-0 h-full w-full text-[var(--text-primary)] z-0"
+        >
+          {/* Signature diagonal brand slash bleeding full height */}
+          <g className="hero-slash-anim">
+            <polygon
+              points="788,0 882,0 652,680 558,680"
+              fill="var(--accent)"
+              opacity="0.11"
             />
-
-            {/* Plane 0b: Breathing editorial studio backlight (crimson core + warm gold Stark arc reflection) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2 h-[340px] w-[420px] sm:h-[460px] sm:w-[580px] rounded-full opacity-25 dark:opacity-35 blur-3xl [background:radial-gradient(ellipse_at_center,rgba(225,29,56,0.58)_0%,rgba(245,158,11,0.22)_38%,transparent_72%)] hero-glow-anim z-0"
+            <line
+              x1="882"
+              y1="0"
+              x2="652"
+              y2="680"
+              stroke="var(--accent)"
+              strokeOpacity="0.32"
+              strokeWidth="1"
             />
+            <line
+              x1="882"
+              y1="0"
+              x2="652"
+              y2="680"
+              stroke="var(--accent)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="hero-slash-glint"
+            />
+          </g>
 
-            {/* Plane 0c: Animated Swiss-Stark precision concentric rings & signature crimson slash */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1120 520"
-              fill="none"
-              preserveAspectRatio="xMidYMid slice"
-              className="pointer-events-none select-none absolute inset-0 h-full w-full text-[var(--text-primary)] z-0 transition-transform duration-300 ease-out"
-              style={{
-                transform: "translate3d(calc(var(--px) * -6px), calc(var(--py) * -4px), 0)",
-              }}
-            >
-              {/* Signature diagonal brand slash with entrance wipe + periodic edge glint */}
-              <g className="hero-slash-anim">
-                <polygon
-                  points="612,0 682,0 508,520 438,520"
-                  fill="var(--accent)"
-                  opacity="0.11"
-                />
-                <line
-                  x1="682"
-                  y1="0"
-                  x2="508"
-                  y2="520"
-                  stroke="var(--accent)"
-                  strokeOpacity="0.32"
-                  strokeWidth="1"
-                />
-                <line
-                  x1="682"
-                  y1="0"
-                  x2="508"
-                  y2="520"
-                  stroke="var(--accent)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  className="hero-slash-glint"
-                />
-              </g>
+          {/* Wide static outer anchor rings */}
+          <circle
+            cx="720"
+            cy="305"
+            r="255"
+            stroke="currentColor"
+            strokeOpacity="0.11"
+            strokeWidth="1"
+          />
+          <circle
+            cx="720"
+            cy="305"
+            r="345"
+            stroke="currentColor"
+            strokeOpacity="0.06"
+            strokeWidth="1"
+          />
 
-              {/* Static outer anchor rings */}
-              <circle
-                cx="560"
-                cy="245"
-                r="210"
-                stroke="currentColor"
-                strokeOpacity="0.11"
-                strokeWidth="1"
-              />
-              <circle
-                cx="560"
-                cy="245"
-                r="268"
-                stroke="currentColor"
-                strokeOpacity="0.06"
-                strokeWidth="1"
-              />
+          {/* Clockwise ultra-slow precision dashed ring */}
+          <g className="hero-orbit-cw">
+            <circle
+              cx="720"
+              cy="305"
+              r="192"
+              stroke="currentColor"
+              strokeOpacity="0.16"
+              strokeWidth="1"
+              strokeDasharray="6 6"
+            />
+            <circle cx="720" cy="113" r="2.4" fill="var(--accent)" fillOpacity="0.7" />
+            <circle cx="720" cy="497" r="2.4" fill="currentColor" fillOpacity="0.35" />
+          </g>
 
-              {/* Clockwise ultra-slow precision dashed ring */}
-              <g className="hero-orbit-cw">
-                <circle
-                  cx="560"
-                  cy="245"
-                  r="158"
-                  stroke="currentColor"
-                  strokeOpacity="0.16"
-                  strokeWidth="1"
-                  strokeDasharray="6 6"
-                />
-                <circle cx="560" cy="87" r="2.2" fill="var(--accent)" fillOpacity="0.7" />
-                <circle cx="560" cy="403" r="2.2" fill="currentColor" fillOpacity="0.35" />
-              </g>
+          {/* Counter-clockwise ultra-slow crimson orbital arcs */}
+          <g className="hero-orbit-ccw">
+            <path
+              d="M 540 128 A 255 255 0 0 1 900 128"
+              stroke="var(--accent)"
+              strokeOpacity="0.52"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M 936 440 A 255 255 0 0 1 504 440"
+              stroke="var(--accent)"
+              strokeOpacity="0.3"
+              strokeWidth="1.25"
+            />
+          </g>
 
-              {/* Counter-clockwise ultra-slow crimson orbital arcs */}
-              <g className="hero-orbit-ccw">
-                <path
-                  d="M 412 100 A 210 210 0 0 1 708 100"
-                  stroke="var(--accent)"
-                  strokeOpacity="0.52"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M 738 356 A 210 210 0 0 1 382 356"
-                  stroke="var(--accent)"
-                  strokeOpacity="0.3"
-                  strokeWidth="1.25"
-                />
-              </g>
+          {/* Full-bleed horizontal horizon axis */}
+          <line
+            x1="0"
+            y1="305"
+            x2="410"
+            y2="305"
+            stroke="currentColor"
+            strokeOpacity="0.1"
+            strokeWidth="1"
+          />
+          <line
+            x1="1030"
+            y1="305"
+            x2="1440"
+            y2="305"
+            stroke="currentColor"
+            strokeOpacity="0.1"
+            strokeWidth="1"
+          />
+        </svg>
 
-              {/* Fine horizontal horizon axis & corner print-plate registration marks */}
-              <line
-                x1="48"
-                y1="245"
-                x2="310"
-                y2="245"
-                stroke="currentColor"
-                strokeOpacity="0.1"
-                strokeWidth="1"
-              />
-              <line
-                x1="810"
-                y1="245"
-                x2="1072"
-                y2="245"
-                stroke="currentColor"
-                strokeOpacity="0.1"
-                strokeWidth="1"
-              />
-              <g stroke="currentColor" strokeOpacity="0.24" strokeWidth="1">
-                <path d="M24 36 H40 M32 28 V44" />
-                <path d="M1080 36 H1096 M1088 28 V44" />
-                <path d="M24 468 H40 M32 460 V476" />
-                <path d="M1080 468 H1096 M1088 460 V476" />
-              </g>
-            </svg>
+        {/* Full-Bleed Real-Time Canvas Physics Layer: Energy Embers & Concentric Pulses */}
+        <HeroEnergyCanvas />
 
-            {/* Back Plane (z-0): Monumental Edge-to-Edge Poster Lettering */}
+        {/* Expanded Poster Visual Stage */}
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 pt-20 sm:pt-24">
+          <div className="relative flex min-h-[420px] sm:min-h-[510px] lg:min-h-[580px] items-center justify-center">
+            {/* Back Plane: Edge-to-Edge Monumental Poster Lettering */}
             <div
               aria-hidden="true"
-              className="pointer-events-none select-none relative z-0 flex w-full flex-col items-center text-center transition-transform duration-300 ease-out"
-              style={{
-                transform: "translate3d(calc(var(--px) * -3px), calc(var(--py) * -2px), 0)",
-              }}
+              className="pointer-events-none select-none relative z-0 flex w-full flex-col items-center text-center"
             >
-              <span className="block text-[clamp(2.5rem,9.2vw,8.25rem)] font-black leading-[0.88] tracking-[-0.045em] hero-display-outline">
+              <span className="block text-[clamp(2.65rem,9.8vw,9.25rem)] font-black leading-[0.88] tracking-[-0.045em] hero-display-outline">
                 MARVEL RIVALS
               </span>
-              <span className="block text-[clamp(3.75rem,14.2vw,12.5rem)] font-black leading-[0.86] tracking-[-0.06em] text-[var(--text-primary)]">
+              <span className="block text-[clamp(3.9rem,15vw,13.75rem)] font-black leading-[0.86] tracking-[-0.06em] text-[var(--text-primary)]">
                 PATCHLOG
               </span>
             </div>
 
-            {/* Foreground Occlusion Plane (z-10): Crisp Marvel Rivals Iron Man Cutout */}
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 top-2 sm:top-4 z-10 flex items-end justify-center transition-transform duration-300 ease-out"
-              style={{
-                transform: "translate3d(calc(var(--px) * 9px), calc(var(--py) * 5px), 0)",
-              }}
-            >
-              <div className="relative h-[350px] w-[350px] sm:h-[445px] sm:w-[445px] lg:h-[505px] lg:w-[505px] hero-subject-anim">
+            {/* Foreground Occlusion Plane: Crisp Marvel Rivals Iron Man Cutout */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 top-2 sm:top-4 z-10 flex items-end justify-center">
+              <div className="relative h-[380px] w-[380px] sm:h-[485px] sm:w-[485px] lg:h-[555px] lg:w-[555px] hero-subject-anim">
                 <Image
                   src="/images/ironman.webp"
                   alt="마블 라이벌즈 아이언맨"
                   fill
                   priority
-                  sizes="(min-width: 1024px) 505px, (min-width: 640px) 445px, 350px"
+                  sizes="(min-width: 1024px) 555px, (min-width: 640px) 485px, 380px"
                   className="object-contain object-bottom drop-shadow-[0_26px_34px_rgba(17,19,24,0.26)] dark:drop-shadow-[0_30px_42px_rgba(0,0,0,0.72)]"
                 />
               </div>
@@ -441,9 +399,11 @@ export default function LandingClient() {
               className="pointer-events-none absolute inset-x-0 bottom-0 h-16 z-10 bg-gradient-to-t from-[var(--bg-canvas)] to-transparent"
             />
           </div>
+        </div>
 
-          {/* Anchored Lower Horizon: Korean H1 + Supporting Copy + Primary CTA */}
-          <div className="relative z-20 border-t border-[var(--border-hairline)] py-8 sm:py-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        {/* Full-Width Horizon Divider + Aligned Lower Content Container */}
+        <div className="relative z-20 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+          <div className="mx-auto max-w-[1200px] px-6 sm:px-10 py-8 sm:py-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-2xl">
               <h1 className="text-[clamp(1.875rem,3.6vw,3rem)] font-black leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)] break-keep">
                 마블 라이벌즈 패치, 핵심만 바로 읽다
