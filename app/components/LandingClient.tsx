@@ -559,7 +559,7 @@ export default function LandingClient() {
             {EDITORIAL_PILLARS.map((pillar) => (
               <div
                 key={pillar.title}
-                className="group relative py-8 sm:py-10 px-4 -mx-4 sm:px-5 sm:-mx-5 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8 items-start rounded-sm transition-colors duration-150 hover:bg-[var(--bg-canvas)]"
+                className="group relative py-8 sm:py-10 px-3 sm:px-5 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8 items-start transition-colors duration-150 hover:bg-[var(--bg-canvas)]"
               >
                 <span
                   aria-hidden="true"
@@ -580,7 +580,7 @@ export default function LandingClient() {
       {/* SECTION 3: REAL SERVICE ARCHITECTURE (CLEAN 5-STAGE SCHEMATIC, CONCISE COPY) */}
       <section
         id="process"
-        className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-20 sm:py-24"
+        className="scroll-mt-20 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-20 sm:py-24"
       >
         <div className="mx-auto max-w-[1200px] px-6 sm:px-10">
           <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -592,13 +592,13 @@ export default function LandingClient() {
             </p>
           </div>
 
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border border-[var(--border-hairline)] bg-[var(--bg-surface)] divide-y sm:divide-y-0 lg:divide-x divide-[var(--border-hairline)] rounded-sm overflow-hidden">
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-px bg-[var(--border-hairline)] p-px rounded-sm">
             {ARCHITECTURE_STAGES.map((stage, index) => (
               <li
                 key={stage.step}
-                className={`group relative flex flex-col p-6 transition-colors duration-150 hover:bg-[var(--bg-canvas)] ${
+                className={`group relative flex flex-col bg-[var(--bg-surface)] p-6 transition-colors duration-150 hover:bg-[var(--bg-canvas)] ${
                   stage.highlight
-                    ? "z-10 shadow-[inset_0_0_0_1px_var(--accent)]"
+                    ? "z-10 ring-1 ring-[var(--accent)]"
                     : ""
                 }`}
               >
@@ -691,7 +691,7 @@ export default function LandingClient() {
                 <div
                   role="tablist"
                   aria-label="영웅 예시 선택"
-                  className="inline-flex rounded-sm bg-black/30 p-1 backdrop-blur-sm"
+                  className="inline-flex rounded-sm bg-black/45 p-1"
                 >
                   {HERO_SAMPLES.map((hero) => {
                     const selected = hero.id === activeHero.id;

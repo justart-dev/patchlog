@@ -54,13 +54,19 @@ export function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
+
+  const isHomeTop = pathname === "/" && !scrolled && !isMenuOpen;
+
   return (
     <header
       ref={navRef}
-      className={`fixed inset-x-0 top-0 z-[100] text-[var(--text-primary)] transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        scrolled || isMenuOpen
-          ? "bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--border-hairline)]"
-          : "bg-transparent border-b border-transparent"
+      className={`fixed inset-x-0 top-0 z-[100] [transform:translate3d(0,0,0)] text-[var(--text-primary)] transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isHomeTop
+          ? "bg-transparent border-b border-transparent"
+          : "bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)]"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-6 sm:px-10">
@@ -169,9 +175,9 @@ export function Navbar() {
       {isMenuOpen && (
         <nav
           aria-label="모바일 메뉴"
-          className="md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-4 shadow-lg"
+          className="md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 shadow-lg"
         >
-          <div className="flex flex-col divide-y divide-[var(--border-hairline)]">
+          <div className="flex flex-col gap-1">
             {navItems.map((item) => {
               const isActive =
                 item.href === "/"
@@ -185,10 +191,10 @@ export function Navbar() {
                   target={item.blank ? "_blank" : "_self"}
                   rel={item.blank ? "noopener noreferrer" : undefined}
                   prefetch={item.href === "/patch" ? false : undefined}
-                  className={`flex w-full items-center justify-between py-3 pl-3 type-sm font-semibold border-l-2 transition-colors duration-150 ${
+                  className={`flex w-full items-center justify-between rounded-sm px-3.5 py-3 type-sm font-semibold transition-[background-color,color] duration-150 ${
                     isActive
-                      ? "border-[var(--accent)] text-[var(--text-primary)]"
-                      : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                   }`}
                   onClick={() => setIsMenuOpen(false)}
                 >

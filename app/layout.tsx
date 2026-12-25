@@ -133,7 +133,7 @@ export default function RootLayout({
           />
           <WebSiteStructuredData />
         </head>
-        <body className="antialiased flex flex-col min-h-screen overflow-x-clip">
+        <body className="antialiased flex flex-col min-h-screen">
           <ThemeProvider>
             <Navbar />
 

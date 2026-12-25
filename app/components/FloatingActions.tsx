@@ -50,7 +50,7 @@ export default function FloatingActions() {
 
   return (
     <>
-      <div ref={containerRef} className="fixed bottom-5 right-5 z-[90] sm:bottom-6 sm:right-8">
+      <div ref={containerRef} className="fixed bottom-5 right-5 z-[90] [transform:translate3d(0,0,0)] sm:bottom-6 sm:right-8">
         <div className="relative h-11 w-11">
           <button
             type="button"
