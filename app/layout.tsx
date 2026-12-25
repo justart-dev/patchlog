@@ -1,4 +1,4 @@
-import "./fonts/pretendard-optional.css";
+import "./fonts/pretendard.css";
 import "./global.css";
 import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";

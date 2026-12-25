@@ -70,11 +70,22 @@
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
-  font-family: "Pretendard Variable", Pretendard, system-ui, -apple-system, sans-serif;
+  font-family:
+    "Pretendard",
+    "Pretendard Variable",
+    -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    Roboto,
+    "Helvetica Neue",
+    "Segoe UI",
+    "Apple SD Gothic Neo",
+    "Noto Sans KR",
+    "Malgun Gothic",
+    sans-serif;
   font-size: var(--text-body);
   line-height: 1.65;
   letter-spacing: -0.011em;
@@ -89,7 +100,7 @@ h3,
 h4,
 h5,
 h6 {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -121,7 +132,7 @@ samp {
   .type-heading {
     font-size: var(--text-heading);
     line-height: 1.16;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 
   .type-body {

@@ -74,7 +74,7 @@ export default function PatchDetailClient({
     <div className="pt-24 pb-20">
       <div className="mx-auto w-full max-w-[820px] px-6 sm:px-10">
         <header className="pb-8 border-b border-[var(--border-hairline)]">
-          <h1 className="text-[clamp(1.875rem,3.8vw,2.875rem)] font-black tracking-[-0.035em] leading-[1.12] text-[var(--text-primary)] break-keep">
+          <h1 className="text-[clamp(1.875rem,3.8vw,2.875rem)] font-black tracking-[-0.025em] leading-[1.12] text-[var(--text-primary)] break-keep">
             {replaceEnglishTitles(patchDetail.title)}
           </h1>
 

@@ -259,7 +259,7 @@ export default function LandingClient() {
 
         <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 sm:px-10 pt-28 pb-16 sm:pb-24">
           <div className="max-w-3xl">
-            <h1 className="text-[clamp(2.5rem,6.2vw,5.25rem)] font-black leading-[1.03] tracking-[-0.04em] text-white break-keep">
+            <h1 className="text-[clamp(2.5rem,6.2vw,5.25rem)] font-black leading-[1.03] tracking-[-0.03em] text-white break-keep">
               마블 라이벌즈 패치,
               <br />
               핵심만 바로 읽다
@@ -649,7 +649,7 @@ export default function LandingClient() {
 
         <div className="relative z-10 mx-auto max-w-[1200px] px-6 sm:px-10">
           <div className="max-w-2xl">
-            <h2 className="text-[clamp(2rem,4.4vw,3.5rem)] font-black leading-[1.08] tracking-[-0.035em] text-white break-keep">
+            <h2 className="text-[clamp(2rem,4.4vw,3.5rem)] font-black leading-[1.08] tracking-[-0.025em] text-white break-keep">
               다음 랭크 전에
               <br />
               변경점부터 확인하세요
