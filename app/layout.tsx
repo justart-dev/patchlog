@@ -8,7 +8,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
 import Footer from "./components/footer";
 import FloatingActions from "./components/FloatingActions";
-import { ClerkProvider } from "@clerk/nextjs";
 import { WebSiteStructuredData } from "./components/StructuredData";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { buildCanonicalUrl, DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_SIZE, SITE_BRAND_NAME, SITE_URL } from "@/lib/site";
@@ -106,12 +105,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
-      <html
-        lang="ko"
-        className={GeistMono.variable}
-        suppressHydrationWarning
-      >
+    <html
+      lang="ko"
+      className={GeistMono.variable}
+      suppressHydrationWarning
+    >
         <head>
           <meta name="theme-color" content="#f7f7f5" />
           <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -157,6 +155,5 @@ export default function RootLayout({
           />
         </body>
       </html>
-    </ClerkProvider>
   );
 }

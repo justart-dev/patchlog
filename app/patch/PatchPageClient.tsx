@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { PatchList, type PatchLog } from "../components/patchList";
 import StatusDisplay from "../components/StatusDisplay";
-import { useUser, SignInButton } from "@clerk/nextjs";
 import { formatDateKST, getKSTDayOfWeek } from "../utils/dateFormatter";
 import type { LatestVideo } from "@/lib/marvel-latest-video";
 
@@ -107,17 +106,6 @@ export default function PatchPageClient({
   latestVideo,
   loadError,
 }: PatchPageClientProps) {
-  const { isSignedIn, isLoaded } = useUser();
-
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const showAnalysis = mounted && isLoaded && isSignedIn;
-  const showLockOverlay = mounted && isLoaded && !isSignedIn;
-
   const latestDate = useMemo(() => {
     if (!patchLogs || patchLogs.length === 0) return null;
     return new Date(Math.max(...patchLogs.map((log) => new Date(log.published_at).getTime())));
@@ -181,38 +169,12 @@ export default function PatchPageClient({
                 )}
               </section>
 
-              <section className="pt-8 border-t border-[var(--border-hairline)] relative">
+              <section className="pt-8 border-t border-[var(--border-hairline)]">
                 <h2 className="type-body font-extrabold text-[var(--text-primary)] mb-5">
                   요일별 업데이트 주기
                 </h2>
 
-                <div className="relative min-h-[180px]">
-                  {showLockOverlay ? (
-                    <div className="rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-center">
-                      <p className="type-sm text-[var(--text-secondary)] mb-5 break-keep">
-                        요일별 업데이트 주기 분석은
-                        <br />
-                        로그인 후 확인할 수 있습니다.
-                      </p>
-                      <SignInButton mode="modal">
-                        <button
-                          type="button"
-                          className="px-5 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white type-sm font-bold rounded-sm transition-colors duration-150"
-                        >
-                          로그인해서 보기
-                        </button>
-                      </SignInButton>
-                    </div>
-                  ) : showAnalysis ? (
-                    <PatternAnalysisContent patchLogs={patchLogs} />
-                  ) : (
-                    <div className="flex items-end justify-between h-32 gap-2.5 opacity-25">
-                      {[...Array(7)].map((_, i) => (
-                        <div key={i} className="flex-1 bg-[var(--border-strong)] rounded-t-sm h-1/3" />
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <PatternAnalysisContent patchLogs={patchLogs} />
               </section>
             </aside>
 

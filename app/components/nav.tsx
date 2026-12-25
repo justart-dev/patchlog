@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SignInButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import { useEffect, useState, useRef } from "react";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -21,14 +20,11 @@ const navItems: NavItem[] = [
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    setMounted(true);
-
     const onScroll = () => {
       setScrolled(window.scrollY > 12);
     };
@@ -121,36 +117,6 @@ export function Navbar() {
 
         <div className="flex items-center gap-2.5 shrink-0">
           <ThemeToggle />
-
-          {mounted ? (
-            <div className="flex items-center">
-              <SignedOut>
-                <SignInButton mode="modal">
-                  <button
-                    type="button"
-                    className="h-9 px-4 type-sm font-bold rounded-sm bg-[var(--text-primary)] text-[var(--bg-canvas)] transition-[background-color,color,transform] duration-150 hover:bg-[var(--accent)] hover:text-white active:scale-[0.98]"
-                  >
-                    로그인
-                  </button>
-                </SignInButton>
-              </SignedOut>
-              <SignedIn>
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-                  <UserButton
-                    afterSignOutUrl="/"
-                    appearance={{
-                      elements: {
-                        avatarBox: "h-7 w-7",
-                        userButtonTrigger: "rounded-full focus:shadow-none focus-visible:ring-0",
-                      },
-                    }}
-                  />
-                </div>
-              </SignedIn>
-            </div>
-          ) : (
-            <div className="h-9 w-[72px] rounded-sm bg-[var(--bg-subtle)]" />
-          )}
 
           <div className="md:hidden flex items-center">
             <button

@@ -1,142 +1,165 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { currentUser } from "@clerk/nextjs/server";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+import {
+  isAdminAuthorized,
+  isValidUuid,
+  toPublicComment,
+  validateContent,
+  verifyCommentPassword,
+} from "@/lib/comment-auth";
 
-const supabaseUrl = process.env.SUPABASE_URL!;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-const supabase = createClient(supabaseUrl, supabaseKey);
+export const runtime = "nodejs";
 
-// 댓글 수정
+const COMMENT_SELECT_COLUMNS =
+  "id, content, created_at, updated_at, parent_comment_id, author_name, author_tag, is_admin, password_hash";
+
 export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const resolvedParams = await Promise.resolve(params);
-    const user = await currentUser();
-    
-    if (!user) {
+    const { id } = await Promise.resolve(params);
+    if (!isValidUuid(id)) {
       return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    const { content } = await request.json();
-    
-    if (!content || !content.trim()) {
-      return NextResponse.json(
-        { error: "Content is required" },
+        { success: false, error: "유효하지 않은 댓글 ID입니다." },
         { status: 400 }
       );
     }
 
-    // 댓글 소유자 확인
-    const { data: comment, error: fetchError } = await supabase
+    const body = (await request.json().catch(() => null)) as {
+      content?: unknown;
+      password?: unknown;
+    } | null;
+
+    if (!body) {
+      return NextResponse.json(
+        { success: false, error: "잘못된 요청 형식입니다." },
+        { status: 400 }
+      );
+    }
+
+    const contentResult = validateContent(body.content);
+    if (!contentResult.ok) {
+      return NextResponse.json(
+        { success: false, error: contentResult.error },
+        { status: 400 }
+      );
+    }
+
+    const isAdmin = isAdminAuthorized(request);
+    const password = typeof body.password === "string" ? body.password : "";
+
+    if (!isAdmin && !password) {
+      return NextResponse.json(
+        { success: false, error: "비밀번호를 입력해 주세요." },
+        { status: 400 }
+      );
+    }
+
+    const { data: comment, error: fetchError } = await supabaseAdmin
       .from("comments")
-      .select(`
-        id,
-        user:users(clerk_user_id)
-      `)
-      .eq("id", resolvedParams.id)
+      .select("id, password_hash, is_deleted")
+      .eq("id", id)
       .eq("is_deleted", false)
-      .single();
+      .maybeSingle();
 
     if (fetchError || !comment) {
       return NextResponse.json(
-        { error: "Comment not found" },
+        { success: false, error: "댓글을 찾을 수 없습니다." },
         { status: 404 }
       );
     }
 
-    if ((comment.user as any).clerk_user_id !== user.id) {
+    if (!isAdmin && !verifyCommentPassword(password, comment.password_hash)) {
       return NextResponse.json(
-        { error: "Forbidden" },
+        { success: false, error: "비밀번호가 일치하지 않습니다." },
         { status: 403 }
       );
     }
 
-    // 댓글 수정
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from("comments")
       .update({
-        content: content.trim(),
+        content: contentResult.value,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", resolvedParams.id)
-      .select(`
-        id,
-        content,
-        created_at,
-        updated_at,
-        parent_comment_id,
-        user:users(id, username, first_name, last_name, profile_image_url, clerk_user_id)
-      `)
+      .eq("id", id)
+      .select(COMMENT_SELECT_COLUMNS)
       .single();
 
     if (error) {
       throw error;
     }
 
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({ success: true, data: toPublicComment(data) });
   } catch (error) {
     console.error("Error updating comment:", error);
     return NextResponse.json(
-      { success: false, error: "Failed to update comment" },
+      { success: false, error: "댓글 수정 중 오류가 발생했습니다." },
       { status: 500 }
     );
   }
 }
 
-// 댓글 삭제 (소프트 삭제)
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const resolvedParams = await Promise.resolve(params);
-    const user = await currentUser();
-    
-    if (!user) {
+    const { id } = await Promise.resolve(params);
+    if (!isValidUuid(id)) {
       return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
+        { success: false, error: "유효하지 않은 댓글 ID입니다." },
+        { status: 400 }
       );
     }
 
-    // 댓글 소유자 확인
-    const { data: comment, error: fetchError } = await supabase
+    const body = (await request.json().catch(() => ({}))) as {
+      password?: unknown;
+    };
+
+    const isAdmin = isAdminAuthorized(request);
+    const password =
+      typeof body?.password === "string"
+        ? body.password
+        : request.headers.get("x-comment-password") || "";
+
+    if (!isAdmin && !password) {
+      return NextResponse.json(
+        { success: false, error: "비밀번호를 입력해 주세요." },
+        { status: 400 }
+      );
+    }
+
+    const { data: comment, error: fetchError } = await supabaseAdmin
       .from("comments")
-      .select(`
-        id,
-        user:users(clerk_user_id)
-      `)
-      .eq("id", resolvedParams.id)
+      .select("id, password_hash, is_deleted")
+      .eq("id", id)
       .eq("is_deleted", false)
-      .single();
+      .maybeSingle();
 
     if (fetchError || !comment) {
       return NextResponse.json(
-        { error: "Comment not found" },
+        { success: false, error: "댓글을 찾을 수 없습니다." },
         { status: 404 }
       );
     }
 
-    if ((comment.user as any).clerk_user_id !== user.id) {
+    if (!isAdmin && !verifyCommentPassword(password, comment.password_hash)) {
       return NextResponse.json(
-        { error: "Forbidden" },
+        { success: false, error: "비밀번호가 일치하지 않습니다." },
         { status: 403 }
       );
     }
 
-    // 소프트 삭제
-    const { error } = await supabase
+    const now = new Date().toISOString();
+    const { error } = await supabaseAdmin
       .from("comments")
       .update({
         is_deleted: true,
-        updated_at: new Date().toISOString(),
+        updated_at: now,
       })
-      .eq("id", resolvedParams.id);
+      .or(`id.eq.${id},parent_comment_id.eq.${id}`);
 
     if (error) {
       throw error;
@@ -146,7 +169,7 @@ export async function DELETE(
   } catch (error) {
     console.error("Error deleting comment:", error);
     return NextResponse.json(
-      { success: false, error: "Failed to delete comment" },
+      { success: false, error: "댓글 삭제 중 오류가 발생했습니다." },
       { status: 500 }
     );
   }
