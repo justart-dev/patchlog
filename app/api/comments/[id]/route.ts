@@ -1,17 +1,39 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import {
+  getClientIp,
+  hashClientIp,
   isAdminAuthorized,
   isValidUuid,
   toPublicComment,
   validateContent,
   verifyCommentPassword,
 } from "@/lib/comment-auth";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 const COMMENT_SELECT_COLUMNS =
   "id, content, created_at, updated_at, parent_comment_id, author_name, author_tag, is_admin, password_hash";
+
+const MUTATE_WINDOW_MS = 5 * 60_000;
+const MUTATE_LIMIT_PER_COMMENT = 10;
+const MUTATE_LIMIT_PER_IP = 20;
+
+function checkMutateRateLimit(request: Request, commentId: string) {
+  const ipHash = hashClientIp(getClientIp(request));
+  const perComment = rateLimit(
+    `comment-mutate:${ipHash}:${commentId}`,
+    MUTATE_LIMIT_PER_COMMENT,
+    MUTATE_WINDOW_MS
+  );
+  if (!perComment.ok) return perComment;
+  return rateLimit(
+    `comment-mutate-ip:${ipHash}`,
+    MUTATE_LIMIT_PER_IP,
+    MUTATE_WINDOW_MS
+  );
+}
 
 export async function PUT(
   request: Request,
@@ -47,6 +69,18 @@ export async function PUT(
     }
 
     const isAdmin = isAdminAuthorized(request);
+    if (!isAdmin) {
+      const limit = checkMutateRateLimit(request, id);
+      if (!limit.ok) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+          },
+          { status: 429, headers: { "Retry-After": String(limit.retryAfter) } }
+        );
+      }
+    }
     const password = typeof body.password === "string" ? body.password : "";
 
     if (!isAdmin && !password) {
@@ -119,6 +153,18 @@ export async function DELETE(
     };
 
     const isAdmin = isAdminAuthorized(request);
+    if (!isAdmin) {
+      const limit = checkMutateRateLimit(request, id);
+      if (!limit.ok) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+          },
+          { status: 429, headers: { "Retry-After": String(limit.retryAfter) } }
+        );
+      }
+    }
     const password =
       typeof body?.password === "string"
         ? body.password

@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthorized } from "@/lib/comment-auth";
 
 export async function GET(request: Request) {
-  const authHeader = request.headers.get("authorization");
-  const expectedAuth = `Bearer ${process.env.CRON_SECRET}`;
-  const isVercelCron = authHeader === expectedAuth;
-
-  if (!isVercelCron) {
+  if (!isAdminAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -8,8 +8,12 @@ export function addStylesToHtml(html: string): string {
 
   const toSafeImageTag = (rawUrl: string) => {
     const url = rawUrl.trim().replace(/&amp;/g, "&");
-    if (!/^https?:\/\//i.test(url)) return rawUrl;
-    return `<img src="${url}" alt="patch image" loading="lazy" />`;
+    if (!/^https?:\/\//i.test(url)) return "";
+    const escapedUrl = url
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return `<img src="${escapedUrl}" alt="patch image" loading="lazy" />`;
   };
 
   // 이스케이프 문자 제거
@@ -241,25 +245,80 @@ export function addStylesToHtml(html: string): string {
   return html;
 }
 
-const BLOCKED_SRC = /^\s*(javascript|data:text\/html|vbscript):/i;
+const DANGEROUS_TAGS =
+  "script|style|object|embed|link|meta|base|form|svg|math|template|noscript|textarea|title|input|button|select|option";
+
+const YOUTUBE_EMBED_SRC =
+  /\bsrc\s*=\s*["']https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/[A-Za-z0-9_-]{11}(?:\?[^"']*)?["']/i;
+
+function decodeBasicEntities(input: string): string {
+  return input
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : "";
+    })
+    .replace(/&#(\d+);?/g, (_, dec) => {
+      const code = parseInt(dec, 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : "";
+    })
+    .replace(/&colon;/gi, ":")
+    .replace(/&tab;/gi, "")
+    .replace(/&newline;/gi, "");
+}
+
+function isSafeUrlAttribute(rawValue: string): boolean {
+  const normalized = decodeBasicEntities(rawValue)
+    .replace(/[\x00-\x20\x7f]+/g, "")
+    .trim();
+  if (!normalized) return true;
+  if (normalized.startsWith("#") || (normalized.startsWith("/") && !normalized.startsWith("//"))) {
+    return true;
+  }
+  if (/^https?:\/\//i.test(normalized)) {
+    return true;
+  }
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(normalized)) {
+    return true;
+  }
+  return false;
+}
 
 export function sanitizeHtml(html: string): string {
   if (!html) return "";
 
-  let out = html
-    .replace(/<\s*(script|style|object|embed|link|meta|base|form)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-    .replace(/<\s*(script|style|object|embed|link|meta|base|form)\b[^>]*\/?>/gi, "")
-    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\s(href|src|xlink:href)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, _attr, _quoted, dq, sq, bare) => {
-      const value = dq ?? sq ?? bare ?? "";
-      return BLOCKED_SRC.test(value) ? "" : match;
-    });
+  const pairedDanger = new RegExp(
+    `<\\s*(${DANGEROUS_TAGS})\\b[\\s\\S]*?<\\s*\\/\\s*\\1\\s*>`,
+    "gi"
+  );
+  const singleDanger = new RegExp(
+    `<\\s*\\/?\\s*(${DANGEROUS_TAGS})\\b[^>]*\\/?>`,
+    "gi"
+  );
 
+  let out = html
+    // Remove dangerous HTML tags (run twice to neutralize nested obfuscated tags)
+    .replace(pairedDanger, "")
+    .replace(singleDanger, "")
+    .replace(pairedDanger, "")
+    .replace(singleDanger, "")
+    // Remove inline event handlers (including slash-separated variants) and dangerous attrs
+    .replace(/[\s/]+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/[\s/]+(srcdoc|formaction|dynsrc|lowsrc)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    // Validate URL-bearing attributes against strict safe protocol allowlist
+    .replace(
+      /\s(href|src|xlink:href|poster|action)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi,
+      (match, _attr, _quoted, dq, sq, bare) => {
+        const value = dq ?? sq ?? bare ?? "";
+        return isSafeUrlAttribute(value) ? match : "";
+      }
+    );
+
+  // Restrict <iframe> strictly to YouTube embed URLs
   out = out.replace(/<iframe\b([^>]*)>[\s\S]*?<\/iframe>/gi, (match, attrs: string) =>
-    /src\s*=\s*["']https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\//i.test(attrs) ? match : ""
+    YOUTUBE_EMBED_SRC.test(attrs) ? match : ""
   );
   out = out.replace(/<iframe\b[^>]*\/?>/gi, (tag) =>
-    /src\s*=\s*["']https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\//i.test(tag) ? tag : ""
+    YOUTUBE_EMBED_SRC.test(tag) ? tag : ""
   );
 
   return out;

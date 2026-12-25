@@ -5,7 +5,6 @@ const TYPES = ["버그", "제안", "기타"] as const;
 const MAX_MESSAGE = 1000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const FEEDBACK_EMAIL = process.env.FEEDBACK_EMAIL || "hbd9425@gmail.com";
 const FROM_EMAIL = process.env.FEEDBACK_FROM || "Patchlog <onboarding@resend.dev>";
 
 const ACCENT: Record<string, string> = {
@@ -105,8 +104,9 @@ export async function POST(request: Request) {
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.error("[feedback] RESEND_API_KEY is missing");
+  const feedbackEmail = process.env.FEEDBACK_EMAIL?.trim();
+  if (!apiKey || !feedbackEmail) {
+    console.error("[feedback] RESEND_API_KEY or FEEDBACK_EMAIL is missing");
     return NextResponse.json(
       { error: "피드백 수신 설정이 완료되지 않았습니다." },
       { status: 503 }
@@ -145,7 +145,7 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         from: FROM_EMAIL,
-        to: [FEEDBACK_EMAIL],
+        to: [feedbackEmail],
         subject: `[패치로그] ${type} 피드백`,
         html: renderHtml(payload),
         text: renderText(payload),

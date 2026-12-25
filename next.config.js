@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   turbopack: {}, // Silence Turbopack vs Webpack config conflict
   serverExternalPackages: ["playwright", "@playwright/test"],
   images: {

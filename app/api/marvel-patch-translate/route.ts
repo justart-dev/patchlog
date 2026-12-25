@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { isAdminAuthorized } from "@/lib/comment-auth";
 import marvelPrompt from "../../utils/marvel.json";
 import { getSkillMap } from "../../utils/skillMapService";
 import { systemGlossary } from "../../utils/systemGlossary";
@@ -20,9 +21,7 @@ interface PatchLog {
 }
 
 export async function POST(request: Request) {
-  const authHeader = request.headers.get("authorization");
-  const expectedAuth = `Bearer ${process.env.CRON_SECRET}`;
-  if (authHeader !== expectedAuth) {
+  if (!isAdminAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

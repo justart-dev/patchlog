@@ -1,25 +1,28 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import gameAppIds from "../../utils/appid";
+import { isAdminAuthorized } from "@/lib/comment-auth";
 
 const supabaseUrl = process.env.SUPABASE_URL!;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 export async function POST(request: Request) {
-  const authHeader = request.headers.get("authorization");
-  const expectedAuth = `Bearer ${process.env.CRON_SECRET}`;
-  if (authHeader !== expectedAuth) {
+  if (!isAdminAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);
-  const appid = searchParams.get("appid") || gameAppIds.marvelRivals;
-  const count = searchParams.get("count") || "4";
+  const rawAppId = searchParams.get("appid") || String(gameAppIds.marvelRivals);
+  if (!/^\d+$/.test(rawAppId)) {
+    return NextResponse.json({ error: "Invalid appid" }, { status: 400 });
+  }
+  const rawCount = parseInt(searchParams.get("count") || "4", 10);
+  const count = Number.isFinite(rawCount) ? Math.min(Math.max(rawCount, 1), 50) : 4;
 
   try {
     // Steam API에서 데이터 가져오기
-    const steamApiUrl = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${appid}&count=${count}&format=json`;
+    const steamApiUrl = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${rawAppId}&count=${count}&format=json`;
     const response = await fetch(steamApiUrl);
 
     if (!response.ok) {

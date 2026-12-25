@@ -11,10 +11,19 @@ function prune(now: number) {
 }
 
 export function clientKey(request: Request): string {
+  const vercelForwarded = request.headers.get("x-vercel-forwarded-for");
+  if (vercelForwarded) {
+    const first = vercelForwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
   const forwarded = request.headers.get("x-forwarded-for") || "";
   const ip = forwarded.split(",")[0]?.trim();
   if (ip) return ip;
-  return request.headers.get("x-real-ip") || "unknown";
+  return "unknown";
 }
 
 export function rateLimit(

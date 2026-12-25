@@ -169,8 +169,11 @@ export function wrapSkillsWithUnderline(
 export function convertYouTubePreviewTags(html: string): string {
   // [previewyoutube="VIDEO_ID;full"][/previewyoutube] 패턴을 YouTube 임베드로 변환
   const youtubePattern = /\[previewyoutube="([^;]+);[^"]*"\]\[\/previewyoutube\]/g;
-  
-  return html.replace(youtubePattern, (match, videoId) => {
+  const validVideoIdPattern = /^[A-Za-z0-9_-]{11}$/;
+
+  return html.replace(youtubePattern, (_match, rawVideoId: string) => {
+    const videoId = rawVideoId.trim();
+    if (!validVideoIdPattern.test(videoId)) return "";
     return `
       <div class="youtube-embed-container" style="position: relative; padding-bottom: 56.25%; height: 0; margin: 20px 0;">
         <iframe

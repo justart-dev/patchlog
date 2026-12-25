@@ -2,18 +2,14 @@ import { NextResponse } from "next/server";
 import { getPatchSitemapEntries } from "@/lib/patches";
 import { submitToIndexNow } from "@/lib/indexnow";
 import { ALL_HEROES } from "@/lib/hero-patches";
+import { isAdminAuthorized } from "@/lib/comment-auth";
 
 export const maxDuration = 60;
-
-function isAuthorized(request: Request) {
-  const authHeader = request.headers.get("authorization");
-  return authHeader === `Bearer ${process.env.CRON_SECRET}`;
-}
 
 // 전체 사이트맵 URL을 IndexNow(네이버·Bing·Yandex)에 제출한다.
 // body에 { "urls": ["/patch/123"] } 를 넘기면 해당 페이지만 제출한다.
 export async function POST(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!isAdminAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

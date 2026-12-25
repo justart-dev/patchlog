@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
 import { BatchLogger } from "@/lib/batch-logger";
 import { submitToIndexNow } from "@/lib/indexnow";
+import { isAdminAuthorized } from "@/lib/comment-auth";
 
 // Vercel 서버리스 함수 타임아웃 확장 (Fluid Compute: Hobby 최대 300초)
 // 코드의 maxDuration이 대시보드 설정보다 우선하므로 여기서 300으로 명시한다.
 export const maxDuration = 300;
 
 async function runBatch(request: Request) {
-  // Vercel Cron Job 검증 (공식 Authorization 헤더 방식)
-  const authHeader = request.headers.get("authorization");
-  const expectedAuth = `Bearer ${process.env.CRON_SECRET}`;
-  const isVercelCron = authHeader === expectedAuth;
+  // 인증 실패 시 DB 로그를 쓰지 않고 즉시 거부 (로그 테이블 DoS 방지)
+  if (!isAdminAuthorized(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   // 현재 요청의 host 정보를 사용하여 baseUrl 동적 생성
   const host = request.headers.get("host") || "localhost:3000";
@@ -20,27 +21,12 @@ async function runBatch(request: Request) {
     ? `https://${process.env.VERCEL_URL}`
     : `${protocol}://${host}`;
 
-  // 배치 실행 시작 로그 (인증 체크 전에 로그 생성)
+  // 인증 통과 후에만 배치 실행 시작 로그 기록
   const logId = await BatchLogger.logStart("marvel-rivals-batch", {
     userAgent: request.headers.get("user-agent"),
-    isVercelCron,
-    authHeader: authHeader ? "provided" : "missing",
+    isVercelCron: true,
+    authHeader: "provided",
   });
-
-  // Vercel Cron 인증 확인
-  if (!isVercelCron) {
-    if (logId) {
-      await BatchLogger.logFailure(
-        logId,
-        "Unauthorized: Invalid CRON_SECRET",
-        {
-          authHeader: authHeader ? "provided" : "missing",
-          isVercelCron,
-        }
-      );
-    }
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   try {
     // 1단계: 패치 데이터 업데이트 (직접 호출)

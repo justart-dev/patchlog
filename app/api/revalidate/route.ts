@@ -1,11 +1,19 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function POST(request: NextRequest) {
-  const secret = request.headers.get("x-revalidate-secret");
+  const secret = request.headers.get("x-revalidate-secret") || "";
   const expected = process.env.REVALIDATE_SECRET || "";
 
-  if (!expected || secret !== expected) {
+  const expectedBuf = Buffer.from(expected, "utf8");
+  const actualBuf = Buffer.from(secret, "utf8");
+  const isValid =
+    expected.length > 0 &&
+    expectedBuf.length === actualBuf.length &&
+    crypto.timingSafeEqual(expectedBuf, actualBuf);
+
+  if (!isValid) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
