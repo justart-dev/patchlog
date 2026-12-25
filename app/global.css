@@ -454,33 +454,39 @@ samp {
 }
 
 /* 본문에 인라인으로 박힌 라이트 전용 색상을 다크모드에서 보정 */
-.dark article strong {
+.dark article strong,
+.dark .patch-content strong {
   color: var(--text-primary) !important;
 }
 
-.dark article code {
+.dark article code,
+.dark .patch-content code {
   background-color: var(--bg-subtle) !important;
   color: var(--text-primary) !important;
 }
 
-.dark article pre {
+.dark article pre,
+.dark .patch-content pre {
   background-color: var(--bg-surface) !important;
   color: var(--text-secondary) !important;
   border-color: var(--border-hairline) !important;
 }
 
-.dark article th {
+.dark article th,
+.dark .patch-content th {
   color: var(--text-primary) !important;
   background-color: var(--bg-surface) !important;
   border-bottom-color: var(--border-hairline) !important;
 }
 
-.dark article td {
+.dark article td,
+.dark .patch-content td {
   color: var(--text-secondary) !important;
   border-bottom-color: var(--border-hairline) !important;
 }
 
-.dark article hr {
+.dark article hr,
+.dark .patch-content hr {
   border-top-color: var(--border-hairline) !important;
 }
 
@@ -504,6 +510,23 @@ samp {
 .patch-content h3 {
   margin-top: 1.5rem !important;
   margin-bottom: 0.5rem !important;
+  scroll-margin-top: 6rem;
+}
+
+@keyframes hero-anchor-highlight {
+  0% {
+    background-color: var(--accent-surface);
+    box-shadow: -8px 0 0 var(--accent-surface), 8px 0 0 var(--accent-surface);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: -8px 0 0 transparent, 8px 0 0 transparent;
+  }
+}
+
+.patch-content h3.hero-anchor-flash {
+  border-radius: 0.125rem;
+  animation: hero-anchor-highlight 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .patch-content p,

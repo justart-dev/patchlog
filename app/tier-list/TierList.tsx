@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   HERO_ICONS,
   ROLE_LABELS,
@@ -242,9 +243,10 @@ export default function TierList({ tiers: source }: { tiers: Tier[] }) {
                   const winBarWidth = getWinRateBarWidth(hero.winRate);
                   const winBarColor = getWinRateColor(hero.winRate);
                   return (
-                    <div
+                    <Link
                       key={hero.slug}
-                      className="group flex h-full flex-col gap-4 border-b border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 transition-colors duration-150 hover:bg-[var(--bg-canvas)]"
+                      href={`/hero/${hero.slug}`}
+                      className="group flex h-full flex-col gap-4 border-b border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 transition-colors duration-150 hover:bg-[var(--bg-canvas)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
                     >
                       <div className="flex items-center gap-3.5">
                         {iconSrc ? (
@@ -263,14 +265,28 @@ export default function TierList({ tiers: source }: { tiers: Tier[] }) {
                             {hero.name.slice(0, 1)}
                           </div>
                         )}
-                        <div className="min-w-0">
-                          <p className="truncate type-body font-bold text-[var(--text-primary)]">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate type-body font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors duration-150">
                             {hero.koName}
                           </p>
                           <p className="truncate type-sm text-[var(--text-muted)]">
                             {hero.role ? ROLE_LABELS[hero.role] : ""}
                           </p>
                         </div>
+                        <svg
+                          className="h-4 w-4 shrink-0 text-[var(--text-muted)] opacity-50 transition-[transform,color,opacity] duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--accent)] group-hover:opacity-100"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2.2}
+                            d="M9 5l7 7-7 7"
+                          />
+                        </svg>
                       </div>
 
                       <div className="mt-auto space-y-2.5 border-t border-[var(--border-hairline)] pt-3">
@@ -305,7 +321,7 @@ export default function TierList({ tiers: source }: { tiers: Tier[] }) {
                           />
                         </div>
                       </div>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>

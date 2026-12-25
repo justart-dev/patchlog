@@ -21,6 +21,7 @@ const clerkPublicRoute = createRouteMatcher([
   "/",
   "/patch(.*)",
   "/tier-list(.*)",
+  "/hero(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api(.*)",
@@ -54,7 +55,9 @@ function isPublicContentPage(pathname: string): boolean {
     pathname === "/patch" ||
     pathname.startsWith("/patch/") ||
     pathname === "/tier-list" ||
-    pathname.startsWith("/tier-list/")
+    pathname.startsWith("/tier-list/") ||
+    pathname === "/hero" ||
+    pathname.startsWith("/hero/")
   );
 }
 

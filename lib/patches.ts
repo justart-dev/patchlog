@@ -75,6 +75,27 @@ export async function getRecentPatchesWithContent(limit = 15) {
   )();
 }
 
+export async function getAllTranslatedPatches() {
+  return unstable_cache(
+    async () => {
+      const { data, error } = await supabase
+        .from("steam_patch_logs")
+        .select("id, title, published_at, url, translated_ko")
+        .not("translated_ko", "is", null)
+        .order("published_at", { ascending: false })
+        .limit(100);
+
+      if (error) {
+        throw new Error(`failed to load translated patches: ${error.message}`);
+      }
+
+      return data || [];
+    },
+    ["all-translated-patches"],
+    { revalidate: 300, tags: ["patch-list"] }
+  )();
+}
+
 export async function getUntranslatedCount() {
   return unstable_cache(
     async () => {

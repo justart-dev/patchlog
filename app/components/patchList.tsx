@@ -60,21 +60,14 @@ export const PatchList = memo(function PatchList({
                 isLatest ? "bg-[var(--bg-surface)]" : ""
               }`}
             >
-              <div className="flex items-center justify-between sm:block sm:w-28 shrink-0">
-                <time
-                  className={`type-sm font-semibold tabular-nums whitespace-nowrap ${
-                    isLatest ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
-                  }`}
-                  title={log.formattedDate}
-                >
-                  {log.dateLabel}
-                </time>
-                {isLatest ? (
-                  <span className="sm:hidden inline-flex items-center rounded-[2px] bg-[var(--accent-surface)] px-1.5 py-0.5 text-[11px] font-bold leading-none text-[var(--accent)]">
-                    최신
-                  </span>
-                ) : null}
-              </div>
+              <time
+                className={`sm:w-28 shrink-0 type-sm font-semibold tabular-nums whitespace-nowrap ${
+                  isLatest ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+                }`}
+                title={log.formattedDate}
+              >
+                {log.dateLabel}
+              </time>
 
               <span className="min-w-0 flex-1">
                 <span
@@ -88,13 +81,7 @@ export const PatchList = memo(function PatchList({
                 </span>
               </span>
 
-              <span className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0">
-                {isLatest ? (
-                  <span className="hidden sm:inline-flex items-center rounded-[2px] bg-[var(--accent-surface)] px-1.5 py-0.5 text-[11px] font-bold leading-none text-[var(--accent)]">
-                    최신
-                  </span>
-                ) : null}
-
+              <span className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
                 {typeof log.view_count === "number" ? (
                   <span className="type-sm tabular-nums text-[var(--text-muted)] whitespace-nowrap">
                     조회 {log.view_count.toLocaleString("ko-KR")}

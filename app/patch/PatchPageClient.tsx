@@ -190,7 +190,9 @@ export default function PatchPageClient({
                   {showLockOverlay ? (
                     <div className="rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-center">
                       <p className="type-sm text-[var(--text-secondary)] mb-5 break-keep">
-                        요일별 업데이트 주기 분석은 로그인 후 확인할 수 있습니다.
+                        요일별 업데이트 주기 분석은
+                        <br />
+                        로그인 후 확인할 수 있습니다.
                       </p>
                       <SignInButton mode="modal">
                         <button

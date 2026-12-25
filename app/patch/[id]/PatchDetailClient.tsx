@@ -12,6 +12,10 @@ import {
 import ErrorBoundary from "../../components/ErrorBoundary";
 import dynamic from "next/dynamic";
 import { formatDateKST } from "../../utils/dateFormatter";
+import {
+  extractPatchHeroSections,
+  injectHeroSectionAnchors,
+} from "@/lib/hero-patches";
 
 const CommentSection = dynamic(() => import("../../components/CommentSection"), {
   loading: () => (
@@ -52,17 +56,30 @@ export default function PatchDetailClient({
 
   const renderedHtml = useMemo(() => {
     if (!patchDetail.translated_ko) return "";
-    return sanitizeHtml(
+    const styled = sanitizeHtml(
       wrapSkillsWithUnderline(
         convertYouTubePreviewTags(addStylesToHtml(patchDetail.translated_ko)),
         skillMap
       )
     );
+    const sections = extractPatchHeroSections(styled);
+    return sections.length > 0 ? injectHeroSectionAnchors(styled, sections) : styled;
   }, [patchDetail.translated_ko, skillMap]);
 
   useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, "");
+    if (hash && hash.startsWith("hero-")) {
+      const target = document.getElementById(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.classList.remove("hero-anchor-flash");
+        void target.offsetWidth;
+        target.classList.add("hero-anchor-flash");
+        return;
+      }
+    }
     window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
+  }, [patchDetail.id]);
 
   useEffect(() => {
     let rafId = 0;

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   title: "마블 라이벌즈 티어 리스트 - 영웅 순위",
   description:
-    "마블 라이벌즈 승률·픽률 기반 티어 리스트. 전 영웅을 S부터 F까지 정리하고 역할별로 필터링해 확인하세요. 최신 랭크 매치 데이터 기준.",
+    "마블 라이벌즈 승률·픽률 기반 티어 리스트. 역할별로 지금 메타의 주력 픽을 확인하고, 영웅을 선택해 역대 밸런스 패치 이력까지 볼 수 있습니다.",
   keywords: [
     "마블 라이벌즈 티어",
     "마블 라이벌즈 티어 리스트",
@@ -69,7 +69,7 @@ export default async function TierListPage() {
               <span className="text-[var(--text-muted)]">TIER LIST</span>
             </h1>
             <p className="mt-4 max-w-[56ch] type-body text-[var(--text-secondary)] break-keep">
-              승률과 픽률로 정리한 영웅 순위입니다. 역할별로 걸러 지금 메타에 강한 픽을 확인하세요.
+              승률과 픽률로 정리한 영웅 순위입니다. 역할별로 지금 메타의 주력 픽을 확인하고, 영웅을 선택해 역대 밸런스 패치 이력까지 볼 수 있습니다.
             </p>
           </div>
           <p className="type-sm font-semibold tabular-nums text-[var(--text-muted)] shrink-0">
