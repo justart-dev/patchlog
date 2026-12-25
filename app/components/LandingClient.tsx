@@ -231,6 +231,22 @@ function renderDirectionHighlight(word: "증가" | "감소") {
   );
 }
 
+const STARK_HUD_TICKS = Array.from({ length: 72 }, (_, i) => {
+  const angle = (i * 5 * Math.PI) / 180;
+  const isMajor = i % 6 === 0;
+  const isCardinal = i % 18 === 0;
+  const rInner = isCardinal ? 255 : isMajor ? 261 : 265;
+  const rOuter = 272;
+  return {
+    x1: +(720 + Math.cos(angle) * rInner).toFixed(1),
+    y1: +(305 + Math.sin(angle) * rInner).toFixed(1),
+    x2: +(720 + Math.cos(angle) * rOuter).toFixed(1),
+    y2: +(305 + Math.sin(angle) * rOuter).toFixed(1),
+    isMajor,
+    isCardinal,
+  };
+});
+
 export default function LandingClient() {
   const [selectedHeroId, setSelectedHeroId] = useState(HERO_SAMPLES[0].id);
   const [viewMode, setViewMode] = useState<"patchlog" | "raw">("patchlog");
@@ -248,13 +264,7 @@ export default function LandingClient() {
           className="pointer-events-none absolute inset-0 hero-poster-grid hero-grid-anim z-0"
         />
 
-        {/* Breathing editorial studio backlight (crimson core + warm gold Stark arc reflection) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 h-[420px] w-[520px] sm:h-[540px] sm:w-[760px] rounded-full opacity-25 dark:opacity-35 blur-3xl [background:radial-gradient(ellipse_at_center,rgba(225,29,56,0.56)_0%,rgba(245,158,11,0.22)_38%,transparent_72%)] hero-glow-anim z-0"
-        />
-
-        {/* Full-Bleed Swiss-Stark precision concentric rings & diagonal crimson slash */}
+        {/* Full-Bleed Stark J.A.R.V.I.S. HUD: Precision degree dial & Arc Reactor core frame */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 680"
@@ -262,43 +272,7 @@ export default function LandingClient() {
           preserveAspectRatio="xMidYMid slice"
           className="pointer-events-none select-none absolute inset-0 h-full w-full text-[var(--text-primary)] z-0"
         >
-          {/* Signature diagonal brand slash bleeding full height */}
-          <g className="hero-slash-anim">
-            <polygon
-              points="788,0 882,0 652,680 558,680"
-              fill="var(--accent)"
-              opacity="0.11"
-            />
-            <line
-              x1="882"
-              y1="0"
-              x2="652"
-              y2="680"
-              stroke="var(--accent)"
-              strokeOpacity="0.32"
-              strokeWidth="1"
-            />
-            <line
-              x1="882"
-              y1="0"
-              x2="652"
-              y2="680"
-              stroke="var(--accent)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              className="hero-slash-glint"
-            />
-          </g>
-
-          {/* Wide static outer anchor rings */}
-          <circle
-            cx="720"
-            cy="305"
-            r="255"
-            stroke="currentColor"
-            strokeOpacity="0.11"
-            strokeWidth="1"
-          />
+          {/* Outer Stark HUD perimeter ring */}
           <circle
             cx="720"
             cy="305"
@@ -307,65 +281,135 @@ export default function LandingClient() {
             strokeOpacity="0.06"
             strokeWidth="1"
           />
+          <circle
+            cx="720"
+            cy="305"
+            r="272"
+            stroke="currentColor"
+            strokeOpacity="0.09"
+            strokeWidth="1"
+          />
 
-          {/* Clockwise ultra-slow precision dashed ring */}
+          {/* Clockwise precision 72-tick Stark degree graduation dial */}
           <g className="hero-orbit-cw">
+            {STARK_HUD_TICKS.map((tick, idx) => (
+              <line
+                key={idx}
+                x1={tick.x1}
+                y1={tick.y1}
+                x2={tick.x2}
+                y2={tick.y2}
+                stroke={
+                  tick.isCardinal
+                    ? "#0ea5e9"
+                    : tick.isMajor
+                      ? "var(--accent)"
+                      : "currentColor"
+                }
+                strokeOpacity={tick.isCardinal ? 0.65 : tick.isMajor ? 0.36 : 0.14}
+                strokeWidth={tick.isCardinal ? 1.8 : tick.isMajor ? 1.2 : 0.8}
+              />
+            ))}
+          </g>
+
+          {/* Counter-clockwise dual-tone Stark telemetry arcs (Crimson + Arc Cyan) */}
+          <g className="hero-orbit-ccw">
             <circle
               cx="720"
               cy="305"
-              r="192"
-              stroke="currentColor"
-              strokeOpacity="0.16"
+              r="214"
+              stroke="#0ea5e9"
+              strokeOpacity="0.2"
               strokeWidth="1"
-              strokeDasharray="6 6"
+              strokeDasharray="4 8"
             />
-            <circle cx="720" cy="113" r="2.4" fill="var(--accent)" fillOpacity="0.7" />
-            <circle cx="720" cy="497" r="2.4" fill="currentColor" fillOpacity="0.35" />
-          </g>
-
-          {/* Counter-clockwise ultra-slow crimson orbital arcs */}
-          <g className="hero-orbit-ccw">
             <path
-              d="M 540 128 A 255 255 0 0 1 900 128"
+              d="M 548 122 A 252 252 0 0 1 892 122"
               stroke="var(--accent)"
-              strokeOpacity="0.52"
+              strokeOpacity="0.54"
+              strokeWidth="1.75"
+            />
+            <path
+              d="M 936 436 A 252 252 0 0 1 504 436"
+              stroke="#0ea5e9"
+              strokeOpacity="0.45"
               strokeWidth="1.5"
             />
             <path
-              d="M 936 440 A 255 255 0 0 1 504 440"
-              stroke="var(--accent)"
-              strokeOpacity="0.3"
-              strokeWidth="1.25"
+              d="M 956 238 A 252 252 0 0 1 956 372"
+              stroke="#f59e0b"
+              strokeOpacity="0.38"
+              strokeWidth="1.5"
+              strokeDasharray="18 8 4 8"
+            />
+            <path
+              d="M 484 372 A 252 252 0 0 1 484 238"
+              stroke="#0ea5e9"
+              strokeOpacity="0.34"
+              strokeWidth="1.5"
+              strokeDasharray="24 10"
             />
           </g>
 
-          {/* Full-bleed horizontal horizon axis */}
-          <line
-            x1="0"
-            y1="305"
-            x2="410"
-            y2="305"
-            stroke="currentColor"
-            strokeOpacity="0.1"
+          {/* Fast inner Arc Reactor segmented lock ring */}
+          <g className="hero-orbit-fast">
+            <circle
+              cx="720"
+              cy="305"
+              r="146"
+              stroke="#0ea5e9"
+              strokeOpacity="0.32"
+              strokeWidth="1.25"
+              strokeDasharray="26 18 8 18"
+            />
+            <circle cx="720" cy="159" r="2.6" fill="#38bdf8" fillOpacity="0.85" />
+            <circle cx="846" cy="378" r="2.2" fill="var(--accent)" fillOpacity="0.75" />
+            <circle cx="594" cy="378" r="2.2" fill="#f59e0b" fillOpacity="0.7" />
+          </g>
+
+          {/* Inverted Triangular Arc Reactor Geometric Echo behind chest */}
+          <polygon
+            points="642,248 798,248 720,384"
+            stroke="#0ea5e9"
+            strokeOpacity="0.16"
             strokeWidth="1"
           />
-          <line
-            x1="1030"
-            y1="305"
-            x2="1440"
-            y2="305"
-            stroke="currentColor"
-            strokeOpacity="0.1"
-            strokeWidth="1"
-          />
+
+          {/* Flanking Stark Helmet Targeting Brackets */}
+          <g stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.25" className="hero-hud-blink">
+            <path d="M 398 242 L 382 258 L 382 352 L 398 368" />
+            <path d="M 1042 242 L 1058 258 L 1058 352 L 1042 368" />
+            <line x1="372" y1="278" x2="382" y2="278" stroke="#0ea5e9" strokeOpacity="0.55" />
+            <line x1="372" y1="332" x2="382" y2="332" stroke="#0ea5e9" strokeOpacity="0.55" />
+            <line x1="1058" y1="278" x2="1068" y2="278" stroke="#0ea5e9" strokeOpacity="0.55" />
+            <line x1="1058" y1="332" x2="1068" y2="332" stroke="#0ea5e9" strokeOpacity="0.55" />
+          </g>
         </svg>
 
-        {/* Full-Bleed Real-Time Canvas Physics Layer: Energy Embers & Concentric Pulses */}
+        {/* Full-Bleed Real-Time Canvas Physics Layer: Ambient Energy Embers */}
         <HeroEnergyCanvas />
 
         {/* Expanded Poster Visual Stage */}
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 pt-20 sm:pt-24">
+        <div
+          data-hero-stage
+          className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 pt-20 sm:pt-24"
+        >
           <div className="relative flex min-h-[420px] sm:min-h-[510px] lg:min-h-[580px] items-center justify-center">
+            {/* Full-Bleed Horizon Axis Line + Stark HUD Telemetry Labels (always aligned to lettering gap & unclipped across viewports) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute left-1/2 top-[44.5%] z-0 w-screen -translate-x-1/2"
+            >
+              <div className="h-px w-full bg-[var(--text-primary)] opacity-[0.11]" />
+              <div className="mx-auto hidden xl:flex max-w-[1440px] items-center justify-between px-6 2xl:px-8 -mt-[22px]">
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-primary)] opacity-40">
+                  ARC CORE · ONLINE
+                </span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-primary)] opacity-40">
+                  MARK LXXXV · ACTIVE
+                </span>
+              </div>
+            </div>
             {/* Back Plane (z-0): Edge-to-Edge Monumental Poster Lettering */}
             <div
               aria-hidden="true"
@@ -379,16 +423,39 @@ export default function LandingClient() {
               </span>
             </div>
 
-            {/* Middle Plane (z-10): Crisp Marvel Rivals Iron Man Cutout hovering between letter planes */}
+            {/* Middle Plane (z-10): Crisp Marvel Rivals Iron Man Cutout hovering with steady Arc Reactor & visor glow */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 top-2 sm:top-4 z-10 flex items-end justify-center hero-subject-anim">
-              <div className="relative shrink-0 h-[380px] w-[380px] sm:h-[485px] sm:w-[485px] lg:h-[555px] lg:w-[555px] hero-float">
+              <div
+                data-hero-ironman
+                className="relative shrink-0 h-[380px] w-[380px] sm:h-[485px] sm:w-[485px] lg:h-[555px] lg:w-[555px] hero-float"
+              >
                 <Image
                   src="/images/ironman.webp"
                   alt="마블 라이벌즈 아이언맨"
                   fill
                   priority
                   sizes="(min-width: 1024px) 555px, (min-width: 640px) 485px, 380px"
-                  className="object-contain object-bottom drop-shadow-[0_26px_34px_rgba(17,19,24,0.26)] dark:drop-shadow-[0_30px_42px_rgba(0,0,0,0.72)]"
+                  className="object-contain object-bottom drop-shadow-[0_14px_22px_rgba(17,19,24,0.18)] dark:drop-shadow-[0_18px_28px_rgba(0,0,0,0.58)]"
+                />
+
+                {/* Steady Suit-Mounted Arc Reactor Core Glow & Subtle Optical Glint (pinned to chest 55.2%, 25.3%) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[55.2%] top-[25.3%] h-[11.2%] w-[11.2%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90 hero-arc-core"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[55.2%] top-[25.3%] h-[1.3%] w-[20%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-80 hero-arc-flare"
+                />
+
+                {/* Steady Helmet Visor Eye Cyan Glow */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[49.6%] top-[13.7%] h-[0.95%] w-[2.1%] -translate-x-1/2 -translate-y-1/2 rotate-[12deg] rounded-full opacity-85 dark:opacity-100 hero-eye-glint"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[52.8%] top-[14%] h-[0.95%] w-[1.9%] -translate-x-1/2 -translate-y-1/2 -rotate-[8deg] rounded-full opacity-85 dark:opacity-100 hero-eye-glint"
                 />
               </div>
             </div>
@@ -409,12 +476,6 @@ export default function LandingClient() {
                 </div>
               </div>
             </div>
-
-            {/* Subtle bottom floor fade so cutout grounds cleanly into horizon bar */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 z-20 bg-gradient-to-t from-[var(--bg-canvas)] to-transparent"
-            />
           </div>
         </div>
 

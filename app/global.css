@@ -218,6 +218,64 @@ samp {
   }
 }
 
+.hero-arc-core {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(125, 211, 252, 0.88) 28%,
+    rgba(14, 165, 233, 0.52) 55%,
+    rgba(2, 132, 199, 0.14) 76%,
+    transparent 100%
+  );
+  filter: blur(7px);
+}
+
+.dark .hero-arc-core {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(186, 230, 253, 0.92) 26%,
+    rgba(56, 189, 248, 0.62) 54%,
+    rgba(14, 165, 233, 0.18) 76%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  filter: blur(9px);
+}
+
+.hero-arc-flare {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(14, 165, 233, 0.45) 22%,
+    rgba(186, 230, 253, 0.92) 42%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(186, 230, 253, 0.92) 58%,
+    rgba(14, 165, 233, 0.45) 78%,
+    transparent 100%
+  );
+  filter: blur(1.4px);
+}
+
+.dark .hero-arc-flare {
+  mix-blend-mode: screen;
+  filter: blur(1.8px);
+}
+
+.hero-eye-glint {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(56, 189, 248, 0.85) 52%,
+    transparent 100%
+  );
+  filter: blur(1.5px);
+}
+
+.dark .hero-eye-glint {
+  mix-blend-mode: screen;
+}
+
 @layer utilities {
 
   .type-heading {
@@ -266,35 +324,6 @@ samp {
   }
 }
 
-@keyframes hero-slash-reveal {
-  from {
-    clip-path: inset(0 0 100% 0);
-    opacity: 0;
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-}
-
-@keyframes hero-slash-glint {
-  0%, 15% {
-    stroke-dashoffset: 820;
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.9;
-  }
-  58% {
-    stroke-dashoffset: -820;
-    opacity: 0;
-  }
-  100% {
-    stroke-dashoffset: -820;
-    opacity: 0;
-  }
-}
-
 @keyframes hero-orbit-cw {
   from {
     transform: rotate(0deg);
@@ -310,28 +339,6 @@ samp {
   }
   to {
     transform: rotate(-360deg);
-  }
-}
-
-@keyframes hero-glow-breathe {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(0.95);
-    opacity: 0.22;
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.07);
-    opacity: 0.34;
-  }
-}
-
-@keyframes hero-glow-breathe-dark {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(0.95);
-    opacity: 0.3;
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.08);
-    opacity: 0.46;
   }
 }
 
@@ -373,6 +380,15 @@ samp {
   }
 }
 
+@keyframes hero-hud-blink {
+  0%, 72%, 100% {
+    opacity: 0.55;
+  }
+  80%, 88% {
+    opacity: 0.95;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .patchlog-tab-cue {
     animation: patchlog-tab-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
@@ -382,19 +398,10 @@ samp {
     animation: hero-grid-fade 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .hero-slash-anim {
-    animation: hero-slash-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .hero-slash-glint {
-    stroke-dasharray: 140 820;
-    animation: hero-slash-glint 6.5s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
-  }
-
   .hero-orbit-cw {
     transform-box: view-box;
     transform-origin: 720px 305px;
-    animation: hero-orbit-cw 54s linear infinite;
+    animation: hero-orbit-cw 68s linear infinite;
   }
 
   .hero-orbit-ccw {
@@ -403,12 +410,10 @@ samp {
     animation: hero-orbit-ccw 38s linear infinite;
   }
 
-  .hero-glow-anim {
-    animation: hero-glow-breathe 6.5s ease-in-out infinite;
-  }
-
-  .dark .hero-glow-anim {
-    animation: hero-glow-breathe-dark 6.5s ease-in-out infinite;
+  .hero-orbit-fast {
+    transform-box: view-box;
+    transform-origin: 720px 305px;
+    animation: hero-orbit-cw 22s linear infinite;
   }
 
   .hero-subject-anim {
@@ -427,6 +432,10 @@ samp {
   .hero-float-counter {
     will-change: transform;
     animation: hero-hover-counter 4.4s ease-in-out infinite;
+  }
+
+  .hero-hud-blink {
+    animation: hero-hud-blink 4.4s ease-in-out infinite;
   }
 }
 

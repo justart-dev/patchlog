@@ -15,13 +15,6 @@ type Ember = {
   depth: number;
 };
 
-type PulseRing = {
-  radius: number;
-  maxRadius: number;
-  alpha: number;
-  tone: "crimson" | "cyan";
-};
-
 export function HeroEnergyCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -41,45 +34,44 @@ export function HeroEnergyCanvas() {
     let isDark = document.documentElement.classList.contains("dark");
 
     const embers: Ember[] = [];
-    const pulses: PulseRing[] = [];
     let lastTime = performance.now();
-    let pulseCooldown = 0.7;
+
+    const getCenter = () => {
+      const parent = canvas.parentElement;
+      const canvasRect = canvas.getBoundingClientRect();
+      const ironEl = parent?.querySelector<HTMLElement>("[data-hero-ironman]");
+
+      if (ironEl && canvasRect.width > 0) {
+        const ir = ironEl.getBoundingClientRect();
+        return {
+          cx: ir.left - canvasRect.left + ir.width * 0.5,
+          cy: ir.top - canvasRect.top + ir.height * 0.36,
+        };
+      }
+      return { cx: width * 0.5, cy: height * 0.42 };
+    };
 
     const spawnEmber = (initialSpread = false): Ember => {
-      const cx = width * 0.5;
-      const cy = height * 0.44;
-      // 풀블리드 히어로 전역(사선 빔 + 중앙 아크 리액터 주변)에서 스파크 생성
-      const fromSlash = Math.random() < 0.58;
-      let x: number;
-      let y: number;
-
-      if (fromSlash) {
-        const t = initialSpread ? Math.random() : 0.35 + Math.random() * 0.65;
-        const slashX = cx + (0.5 - t) * (width * 0.14);
-        x = slashX + (Math.random() - 0.5) * Math.min(460, width * 0.48);
-        y = height * (0.08 + t * 0.88);
-      } else {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = 36 + Math.random() * Math.min(340, width * 0.32);
-        x = cx + Math.cos(angle) * dist;
-        y = cy + Math.sin(angle) * dist * 0.8;
-      }
+      const { cx, cy } = getCenter();
+      const angleSpawn = Math.random() * Math.PI * 2;
+      const dist = 44 + Math.random() * Math.min(360, width * 0.34);
+      const x = cx + Math.cos(angleSpawn) * dist;
+      const y = cy + Math.sin(angleSpawn) * dist * 0.72;
 
       const depth = 0.45 + Math.random() * 0.9;
-      const speed = (18 + Math.random() * 44) * depth;
-      // PATCHLOG 슬래시(-12deg) 방향을 따라 우상단으로 상승
-      const angle = -Math.PI / 2 + 0.24 + (Math.random() - 0.5) * 0.38;
+      const speed = (14 + Math.random() * 34) * depth;
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.55;
       const roll = Math.random();
       const tone: Ember["tone"] =
-        roll < 0.48 ? "crimson" : roll < 0.84 ? "gold" : "cyan";
-      const maxLife = 2.6 + Math.random() * 3.4;
+        roll < 0.54 ? "cyan" : roll < 0.8 ? "gold" : "crimson";
+      const maxLife = 2.6 + Math.random() * 3.2;
 
       return {
         x,
         y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        size: (1.1 + Math.random() * 2.1) * depth,
+        size: (1.05 + Math.random() * 1.9) * depth,
         life: initialSpread ? Math.random() * maxLife : 0,
         maxLife,
         phase: Math.random() * Math.PI * 2,
@@ -102,9 +94,9 @@ export function HeroEnergyCanvas() {
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetCount = width < 640 ? 32 : 68;
+      const emberCount = width < 640 ? 14 : 26;
       embers.length = 0;
-      for (let i = 0; i < targetCount; i += 1) {
+      for (let i = 0; i < emberCount; i += 1) {
         embers.push(spawnEmber(true));
       }
     };
@@ -123,51 +115,14 @@ export function HeroEnergyCanvas() {
     const renderFrame = (dt: number, nowSec: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      const cx = width * 0.5;
-      const cy = height * 0.43;
-
-      // 1. 아크 리액터 중심 동심원 에너지 파동
-      if (!reducedMotion) {
-        pulseCooldown -= dt;
-        if (pulseCooldown <= 0) {
-          pulses.push({
-            radius: 52,
-            maxRadius: Math.min(width, height) * 0.72,
-            alpha: isDark ? 0.42 : 0.28,
-            tone: pulses.length % 3 === 1 ? "cyan" : "crimson",
-          });
-          pulseCooldown = 3.8;
-        }
-      }
-
       ctx.save();
       if (isDark) ctx.globalCompositeOperation = "lighter";
 
-      for (let i = pulses.length - 1; i >= 0; i -= 1) {
-        const p = pulses[i];
-        p.radius += dt * 115;
-        const progress = p.radius / p.maxRadius;
-        if (progress >= 1) {
-          pulses.splice(i, 1);
-          continue;
-        }
-        const fade = (1 - progress) * (1 - progress) * p.alpha;
-        ctx.beginPath();
-        ctx.arc(cx, cy, p.radius, 0, Math.PI * 2);
-        ctx.strokeStyle =
-          p.tone === "cyan"
-            ? getToneColor("cyan", fade)
-            : getToneColor("crimson", fade);
-        ctx.lineWidth = 1.4 - progress * 0.7;
-        ctx.stroke();
-      }
-
-      // 2. 물리 기반 크림슨·골드·시안 에너지 스파크 및 궤적
       for (let i = 0; i < embers.length; i += 1) {
         const e = embers[i];
         if (!reducedMotion) {
           e.life += dt;
-          const wobble = Math.sin(nowSec * 2.1 + e.phase) * 10 * dt;
+          const wobble = Math.sin(nowSec * 2.1 + e.phase) * 9 * dt;
           e.vx *= 0.992;
           e.vy = e.vy * 0.992 - 2.2 * dt;
           e.x += (e.vx + wobble) * dt;
@@ -186,11 +141,11 @@ export function HeroEnergyCanvas() {
             : lifeRatio > 0.72
               ? Math.max(0, (1 - lifeRatio) / 0.28)
               : 1;
-        const baseAlpha = isDark ? 0.82 : 0.62;
+        const baseAlpha = isDark ? 0.8 : 0.58;
         const alpha = envelope * baseAlpha * Math.min(1, e.depth);
         if (alpha <= 0.02) continue;
 
-        const tailLen = Math.min(18, Math.hypot(e.vx, e.vy) * 0.22);
+        const tailLen = Math.min(16, Math.hypot(e.vx, e.vy) * 0.2);
         const speed = Math.hypot(e.vx, e.vy) || 1;
         const tx = e.x - (e.vx / speed) * tailLen;
         const ty = e.y - (e.vy / speed) * tailLen;
@@ -208,10 +163,10 @@ export function HeroEnergyCanvas() {
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.size * 0.65, 0, Math.PI * 2);
+        ctx.arc(e.x, e.y, e.size * 0.62, 0, Math.PI * 2);
         ctx.fillStyle = isDark
-          ? `rgba(255, 250, 240, ${alpha * 0.85})`
-          : getToneColor(e.tone, Math.min(1, alpha * 1.15));
+          ? `rgba(240, 249, 255, ${alpha * 0.88})`
+          : getToneColor(e.tone, Math.min(1, alpha * 1.12));
         ctx.fill();
       }
 
@@ -250,21 +205,15 @@ export function HeroEnergyCanvas() {
     resize();
     start();
 
-    const resizeObserver = new ResizeObserver(() => {
-      resize();
-      if (reducedMotion) renderFrame(0, 0);
-    });
-    if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
-
-    const intersectionObserver = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         inView = entries[0]?.isIntersecting ?? true;
         if (inView) start();
         else stop();
       },
-      { threshold: 0.05 }
+      { threshold: 0.05 },
     );
-    intersectionObserver.observe(canvas);
+    observer.observe(canvas);
 
     const themeObserver = new MutationObserver(() => {
       isDark = document.documentElement.classList.contains("dark");
@@ -281,11 +230,17 @@ export function HeroEnergyCanvas() {
     };
     document.addEventListener("visibilitychange", onVisibility);
 
+    const resizeObserver = new ResizeObserver(() => {
+      resize();
+      if (reducedMotion) renderFrame(0, 0);
+    });
+    if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
+
     return () => {
       stop();
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
+      observer.disconnect();
       themeObserver.disconnect();
+      resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
@@ -294,7 +249,7 @@ export function HeroEnergyCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-[5] h-full w-full"
+      className="pointer-events-none absolute inset-0 h-full w-full z-[5]"
     />
   );
 }
