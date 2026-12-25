@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   title: "마블 라이벌즈 티어 리스트 - 영웅 순위",
   description:
-    "마블 라이벌즈 승률·픽률 기반 티어 리스트. 54명 전 영웅을 S부터 F까지 정리하고 역할별로 필터링해 확인하세요. 2026년 11월 랭크 매치 데이터 기준.",
+    "마블 라이벌즈 승률·픽률 기반 티어 리스트. 전 영웅을 S부터 F까지 정리하고 역할별로 필터링해 확인하세요. 최신 랭크 매치 데이터 기준.",
   keywords: [
     "마블 라이벌즈 티어",
     "마블 라이벌즈 티어 리스트",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "마블 라이벌즈 티어 리스트 - 영웅 순위",
     description:
-      "승률과 픽률로 정리한 마블 라이벌즈 54영웅 티어 리스트. 역할별 필터로 지금 메타를 확인하세요.",
+      "승률과 픽률로 정리한 마블 라이벌즈 전 영웅 티어 리스트. 역할별 필터로 지금 메타를 확인하세요.",
     url: buildCanonicalUrl("/tier-list"),
     type: "website",
     images: [

@@ -7,6 +7,7 @@ export type TierHero = {
   role: HeroRole | null;
   winRate: number;
   pickRate: number;
+  iconUrl?: string;
 };
 
 export type Tier = {
@@ -44,6 +45,7 @@ export const HERO_ICONS: Record<string, string> = {
   "deadpool": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10570010-avatar-7e0d62.webp",
   "devil-dinosaur": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10620010-avatar-ece253.webp",
   "doctor-strange": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10180010-avatar-495110.webp",
+  "dracula": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10710010-avatar-de6e7d.webp",
   "elsa-bloodstone": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10590010-avatar-e89a7e.webp",
   "emma-frost": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10530010-avatar-9024f9.webp",
   "gambit": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10580010-avatar-0f10d4.webp",
@@ -66,6 +68,7 @@ export const HERO_ICONS: Record<string, string> = {
   "mister-fantastic": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10400010-avatar-c2a0d6.webp",
   "moon-knight": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10300010-avatar-6f41e7.webp",
   "namor": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10450010-avatar-c3f69a.webp",
+  "nightcrawler": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10680010-avatar-0dd78d.webp",
   "peni-parker": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10420010-avatar-479cf4.webp",
   "phoenix": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10540010-avatar-e715f0.webp",
   "psylocke": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10480010-avatar-80d51f.webp",
@@ -85,6 +88,12 @@ export const HERO_ICONS: Record<string, string> = {
   "white-fox": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10600010-avatar-0790e5.webp",
   "winter-soldier": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10410010-avatar-2ef625.webp",
   "wolverine": "https://cdn.source.gs/marvel-rivals/img/img-squarehead-10490010-avatar-008f0e.webp",
+};
+
+// 스냅샷 이후 합류한 신규 영웅의 한글명·역할 메타데이터
+export const EXTRA_HERO_META: Record<string, { koName: string; role: HeroRole }> = {
+  dracula: { koName: "드라큘라", role: "vanguard" },
+  nightcrawler: { koName: "나이트크롤러", role: "strategist" },
 };
 
 export const TIERS: Tier[] = [

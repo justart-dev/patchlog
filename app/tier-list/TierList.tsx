@@ -104,15 +104,17 @@ export default function TierList({ tiers: source }: { tiers: Tier[] }) {
             </div>
 
             <div className="-mb-px -mr-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-              {tier.heroes.map((hero) => (
+              {tier.heroes.map((hero) => {
+                const iconSrc = HERO_ICONS[hero.slug] ?? hero.iconUrl;
+                return (
                 <div
                   key={hero.slug}
                   className="flex h-full flex-col gap-4 border-b border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 transition-colors duration-150 hover:bg-[var(--bg-subtle)]/50"
                 >
                   <div className="flex items-center gap-3.5">
-                    {HERO_ICONS[hero.slug] ? (
+                    {iconSrc ? (
                       <img
-                        src={HERO_ICONS[hero.slug]}
+                        src={iconSrc}
                         alt={hero.koName}
                         width={52}
                         height={52}
@@ -151,7 +153,8 @@ export default function TierList({ tiers: source }: { tiers: Tier[] }) {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         ))}
