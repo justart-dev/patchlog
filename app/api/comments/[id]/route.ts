@@ -4,6 +4,7 @@ import {
   getClientIp,
   hashClientIp,
   isAdminAuthorized,
+  isAdminCommentKey,
   isValidUuid,
   toPublicComment,
   validateContent,
@@ -68,8 +69,8 @@ export async function PUT(
       );
     }
 
-    const isAdmin = isAdminAuthorized(request);
-    if (!isAdmin) {
+    const isAdminByHeader = isAdminAuthorized(request);
+    if (!isAdminByHeader) {
       const limit = checkMutateRateLimit(request, id);
       if (!limit.ok) {
         return NextResponse.json(
@@ -81,9 +82,9 @@ export async function PUT(
         );
       }
     }
-    const password = typeof body.password === "string" ? body.password : "";
 
-    if (!isAdmin && !password) {
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!isAdminByHeader && !password) {
       return NextResponse.json(
         { success: false, error: "비밀번호를 입력해 주세요." },
         { status: 400 }
@@ -92,7 +93,7 @@ export async function PUT(
 
     const { data: comment, error: fetchError } = await supabaseAdmin
       .from("comments")
-      .select("id, password_hash, is_deleted")
+      .select("id, password_hash, is_admin, is_deleted")
       .eq("id", id)
       .eq("is_deleted", false)
       .maybeSingle();
@@ -104,7 +105,14 @@ export async function PUT(
       );
     }
 
-    if (!isAdmin && !verifyCommentPassword(password, comment.password_hash)) {
+    const canEditAsAdmin =
+      isAdminByHeader || (comment.is_admin && isAdminCommentKey(password));
+    const canEditWithPassword = verifyCommentPassword(
+      password,
+      comment.password_hash
+    );
+
+    if (!canEditAsAdmin && !canEditWithPassword) {
       return NextResponse.json(
         { success: false, error: "비밀번호가 일치하지 않습니다." },
         { status: 403 }
@@ -152,8 +160,8 @@ export async function DELETE(
       password?: unknown;
     };
 
-    const isAdmin = isAdminAuthorized(request);
-    if (!isAdmin) {
+    const isAdminByHeader = isAdminAuthorized(request);
+    if (!isAdminByHeader) {
       const limit = checkMutateRateLimit(request, id);
       if (!limit.ok) {
         return NextResponse.json(
@@ -165,12 +173,13 @@ export async function DELETE(
         );
       }
     }
+
     const password =
       typeof body?.password === "string"
         ? body.password
         : request.headers.get("x-comment-password") || "";
 
-    if (!isAdmin && !password) {
+    if (!isAdminByHeader && !password) {
       return NextResponse.json(
         { success: false, error: "비밀번호를 입력해 주세요." },
         { status: 400 }
@@ -179,7 +188,7 @@ export async function DELETE(
 
     const { data: comment, error: fetchError } = await supabaseAdmin
       .from("comments")
-      .select("id, password_hash, is_deleted")
+      .select("id, password_hash, is_admin, is_deleted")
       .eq("id", id)
       .eq("is_deleted", false)
       .maybeSingle();
@@ -191,7 +200,14 @@ export async function DELETE(
       );
     }
 
-    if (!isAdmin && !verifyCommentPassword(password, comment.password_hash)) {
+    // Admin comment key can delete any comment (including spam moderation from the browser UI)
+    const canDeleteAsAdmin = isAdminByHeader || isAdminCommentKey(password);
+    const canDeleteWithPassword = verifyCommentPassword(
+      password,
+      comment.password_hash
+    );
+
+    if (!canDeleteAsAdmin && !canDeleteWithPassword) {
       return NextResponse.json(
         { success: false, error: "비밀번호가 일치하지 않습니다." },
         { status: 403 }

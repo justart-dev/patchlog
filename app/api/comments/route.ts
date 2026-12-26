@@ -6,12 +6,14 @@ import {
   hashClientIp,
   hashCommentPassword,
   isAdminAuthorized,
+  isAdminCommentKey,
   isValidUuid,
   toPublicComment,
   validateContent,
   validateNickname,
   validatePassword,
 } from "@/lib/comment-auth";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -22,6 +24,8 @@ const COOLDOWN_MS = 10_000;
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_COMMENTS_PER_WINDOW = 10;
 const DUPLICATE_WINDOW_MS = 60_000;
+const RESERVED_NICK_PROBE_LIMIT = 10;
+const RESERVED_NICK_PROBE_WINDOW_MS = 10 * 60 * 1000;
 
 export async function GET(request: Request) {
   try {
@@ -89,7 +93,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const isAdmin = isAdminAuthorized(request);
+    const clientIp = getClientIp(request);
+    const ipHash = hashClientIp(clientIp);
+
+    const isAdminByHeader = isAdminAuthorized(request);
+    const isAdminByKey = isAdminCommentKey(body.password);
+    const isAdmin = isAdminByHeader || isAdminByKey;
 
     if (!isValidUuid(body.patch_log_id)) {
       return NextResponse.json(
@@ -103,6 +112,23 @@ export async function POST(request: Request) {
       isAdmin
     );
     if (!nicknameResult.ok) {
+      // Rate-limit repeated reserved-nickname attempts to prevent probing ADMIN_COMMENT_KEY
+      if (nicknameResult.code === "RESERVED") {
+        const probeLimit = rateLimit(
+          `reserved-nick:${ipHash}`,
+          RESERVED_NICK_PROBE_LIMIT,
+          RESERVED_NICK_PROBE_WINDOW_MS
+        );
+        if (!probeLimit.ok) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+            },
+            { status: 429, headers: { "Retry-After": String(probeLimit.retryAfter) } }
+          );
+        }
+      }
       return NextResponse.json(
         { success: false, error: nicknameResult.error },
         { status: 400 }
@@ -110,7 +136,7 @@ export async function POST(request: Request) {
     }
 
     let passwordHash: string | null = null;
-    if (!isAdmin || (typeof body.password === "string" && body.password.length > 0)) {
+    if (!isAdmin) {
       const passwordResult = validatePassword(body.password);
       if (!passwordResult.ok) {
         return NextResponse.json(
@@ -130,7 +156,11 @@ export async function POST(request: Request) {
     }
 
     let parentCommentId: string | null = null;
-    if (body.parent_comment_id !== undefined && body.parent_comment_id !== null && body.parent_comment_id !== "") {
+    if (
+      body.parent_comment_id !== undefined &&
+      body.parent_comment_id !== null &&
+      body.parent_comment_id !== ""
+    ) {
       if (!isValidUuid(body.parent_comment_id)) {
         return NextResponse.json(
           { success: false, error: "유효하지 않은 답글 대상입니다." },
@@ -179,8 +209,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const clientIp = getClientIp(request);
-    const ipHash = hashClientIp(clientIp);
     const authorTag = isAdmin ? null : deriveAuthorTag(clientIp);
 
     if (!isAdmin) {
@@ -206,7 +234,8 @@ export async function POST(request: Request) {
           return NextResponse.json(
             {
               success: false,
-              error: "잠시 후 다시 작성해 주세요. (댓글 작성은 10초 간격으로 가능합니다.)",
+              error:
+                "잠시 후 다시 작성해 주세요. (댓글 작성은 10초 간격으로 가능합니다.)",
             },
             { status: 429 }
           );
@@ -217,7 +246,8 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            error: "단시간에 너무 많은 댓글을 작성했습니다. 잠시 후 다시 시도해 주세요.",
+            error:
+              "단시간에 너무 많은 댓글을 작성했습니다. 잠시 후 다시 시도해 주세요.",
           },
           { status: 429 }
         );

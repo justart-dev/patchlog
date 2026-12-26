@@ -3,15 +3,95 @@ import crypto from "node:crypto";
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const RESERVED_NICKNAMES = [
+const ZERO_WIDTH_REGEX = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+
+// Substring match after NFKC + zero-width strip + lowercase + punctuation/space strip
+const RESERVED_NICKNAME_SUBSTRINGS = [
+  // Brand impersonation
   "patchlog",
   "패치로그",
-  "관리자",
+  "패치로구",
+  "패로그",
+  "ㅍㅊㄹㄱ",
+  // Korean role / official impersonation
   "운영자",
+  "운영진",
+  "관리자",
+  "관리진",
+  "총관리",
+  "어드민",
+  "개발자",
+  "제작자",
+  "공식",
+  "매니저",
+  "스태프",
+  "주인장",
+  "시스템",
+  // English role / official impersonation
   "admin",
   "administrator",
   "moderator",
-];
+  "operator",
+  "official",
+  "staff",
+  "developer",
+  "webmaster",
+  "sysop",
+  "patchadmin",
+].map((s) => s.normalize("NFKC"));
+
+// Exact-match-only short tokens (prevents false positives like "데어데빌"/"devil"/"modern")
+const RESERVED_NICKNAME_EXACT = new Set(
+  [
+    "mod",
+    "gm",
+    "op",
+    "dev",
+    "owner",
+    "manager",
+    "system",
+    "운영",
+    "관리",
+  ].map((s) => s.normalize("NFKC"))
+);
+
+function normalizeForImpersonationCheck(input: string): string[] {
+  const base = input
+    .normalize("NFKC")
+    .replace(ZERO_WIDTH_REGEX, "")
+    .toLowerCase();
+
+  const rawCompact = base.replace(
+    /[\s._\-~!#$%^&*()+=[\]{}|\\;:'",<>/?·•・`]+/g,
+    ""
+  );
+  const compact = rawCompact.replace(/@/g, "");
+  const baseDeleet = rawCompact
+    .replace(/@/g, "a")
+    .replace(/0/g, "o")
+    .replace(/3/g, "e")
+    .replace(/4/g, "a")
+    .replace(/5/g, "s")
+    .replace(/7/g, "t");
+
+  const deleetL = baseDeleet.replace(/1/g, "l");
+  const deleetI = baseDeleet.replace(/1/g, "i");
+
+  return [compact, deleetL, deleetI].filter(Boolean);
+}
+
+export function isReservedNickname(raw: string): boolean {
+  const variants = normalizeForImpersonationCheck(raw);
+  if (variants.length === 0) return false;
+
+  if (variants.some((v) => RESERVED_NICKNAME_EXACT.has(v))) {
+    return true;
+  }
+
+  return RESERVED_NICKNAME_SUBSTRINGS.some((reserved) =>
+    variants.some((v) => v.includes(reserved))
+  );
+}
 
 function getHashSecret(): string {
   const secret =
@@ -36,6 +116,17 @@ export function isAdminAuthorized(request: Request): boolean {
 
   const expected = Buffer.from(`Bearer ${cronSecret}`, "utf8");
   const actual = Buffer.from(authHeader, "utf8");
+  if (expected.length !== actual.length) return false;
+  return crypto.timingSafeEqual(expected, actual);
+}
+
+export function isAdminCommentKey(password: unknown): boolean {
+  if (typeof password !== "string" || password.length < 8) return false;
+  const expectedKey = process.env.ADMIN_COMMENT_KEY?.trim();
+  if (!expectedKey || expectedKey.length < 8) return false;
+
+  const expected = Buffer.from(expectedKey, "utf8");
+  const actual = Buffer.from(password, "utf8");
   if (expected.length !== actual.length) return false;
   return crypto.timingSafeEqual(expected, actual);
 }
@@ -114,12 +205,16 @@ export function verifyCommentPassword(
 export function validateNickname(
   raw: unknown,
   allowReserved = false
-): { ok: true; value: string } | { ok: false; error: string } {
+): { ok: true; value: string } | { ok: false; error: string; code?: "RESERVED" } {
   if (typeof raw !== "string") {
     return { ok: false, error: "닉네임을 입력해 주세요." };
   }
 
-  const normalized = raw.replace(/\s+/g, " ").trim();
+  const normalized = raw
+    .replace(ZERO_WIDTH_REGEX, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
   if (normalized.length < 2 || normalized.length > 16) {
     return { ok: false, error: "닉네임은 2~16자 이내로 입력해 주세요." };
   }
@@ -128,11 +223,12 @@ export function validateNickname(
     return { ok: false, error: "닉네임에 사용할 수 없는 문자가 포함되어 있습니다." };
   }
 
-  if (!allowReserved) {
-    const compact = normalized.toLowerCase().replace(/[\s._-]+/g, "");
-    if (RESERVED_NICKNAMES.some((reserved) => compact.includes(reserved))) {
-      return { ok: false, error: "사용할 수 없는 닉네임입니다." };
-    }
+  if (!allowReserved && isReservedNickname(normalized)) {
+    return {
+      ok: false,
+      code: "RESERVED",
+      error: "운영자·공식 명칭과 유사한 닉네임은 사용할 수 없습니다.",
+    };
   }
 
   return { ok: true, value: normalized };
@@ -144,8 +240,8 @@ export function validatePassword(
   if (typeof raw !== "string" || raw.trim().length < 4) {
     return { ok: false, error: "비밀번호는 4자 이상 입력해 주세요." };
   }
-  if (raw.length > 32) {
-    return { ok: false, error: "비밀번호는 32자 이하로 입력해 주세요." };
+  if (raw.length > 64) {
+    return { ok: false, error: "비밀번호는 64자 이하로 입력해 주세요." };
   }
   return { ok: true, value: raw };
 }
@@ -198,6 +294,6 @@ export function toPublicComment(row: {
     author_name: row.author_name || "익명",
     author_tag: row.author_tag || null,
     is_admin: Boolean(row.is_admin),
-    can_manage: Boolean(row.password_hash),
+    can_manage: Boolean(row.password_hash) || Boolean(row.is_admin),
   };
 }

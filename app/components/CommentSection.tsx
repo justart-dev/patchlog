@@ -384,7 +384,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
         {comment.author_name}
       </span>
       {comment.is_admin ? (
-        <span className="px-1.5 py-0.5 text-[11px] font-bold leading-none rounded-sm bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/25">
+        <span className="px-1.5 py-0.5 text-[11px] font-bold leading-none rounded-sm bg-[var(--accent)] text-white tracking-tight">
           운영자
         </span>
       ) : comment.author_tag ? (
@@ -439,7 +439,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
         placeholder="작성 시 비밀번호"
         aria-label="삭제 확인 비밀번호"
         autoComplete="off"
-        maxLength={32}
+        maxLength={64}
         className="flex-1 sm:max-w-[200px] px-3 py-1.5 type-sm border border-[var(--border-hairline)] rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
       />
       <div className="flex items-center gap-2 sm:ml-auto">
@@ -488,7 +488,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
           placeholder="작성 시 비밀번호"
           aria-label="수정 확인 비밀번호"
           autoComplete="off"
-          maxLength={32}
+          maxLength={64}
           className="w-full sm:w-48 px-3 py-1.5 type-sm border border-[var(--border-hairline)] rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
         />
         <div className="flex justify-end gap-2">
@@ -582,7 +582,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
               placeholder="비밀번호 (수정·삭제용, 4자 이상)"
               aria-label="비밀번호"
               autoComplete="new-password"
-              maxLength={32}
+              maxLength={64}
               className="w-full px-3.5 py-2.5 type-sm border border-[var(--border-hairline)] rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
             />
           </div>
@@ -625,7 +625,13 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
         ) : (
           organizedComments.map((comment) => (
             <div key={comment.id} className="py-6 space-y-4">
-              <div className="flex gap-3.5">
+              <div
+                className={`flex gap-3.5 ${
+                  comment.is_admin
+                    ? "border-l-2 border-[var(--accent)] bg-[var(--accent)]/[0.04] dark:bg-[var(--accent)]/[0.08] rounded-r-sm px-4 py-3.5"
+                    : ""
+                }`}
+              >
                 <div className="shrink-0">{renderAvatar(comment, "medium")}</div>
                 <div className="flex-1 min-w-0">
                   {renderAuthorMeta(comment, false)}
@@ -633,7 +639,13 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                   {editingComment === comment.id ? (
                     renderEditForm(comment.id, 3)
                   ) : (
-                    <p className="type-body text-[var(--text-secondary)] max-w-[65ch] break-words">
+                    <p
+                      className={`type-body max-w-[65ch] break-words ${
+                        comment.is_admin
+                          ? "text-[var(--text-primary)] font-medium"
+                          : "text-[var(--text-secondary)]"
+                      }`}
+                    >
                       {renderContentWithMentions(comment.content)}
                     </p>
                   )}
@@ -717,7 +729,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                           placeholder="비밀번호 (4자 이상)"
                           aria-label="답글 비밀번호"
                           autoComplete="new-password"
-                          maxLength={32}
+                          maxLength={64}
                           className="w-full px-3 py-2 type-sm border border-[var(--border-hairline)] rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
                         />
                       </div>
@@ -763,7 +775,14 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                   {comment.replies && comment.replies.length > 0 && (
                     <div className="mt-4 pl-4 border-l-2 border-[var(--border-hairline)] space-y-4">
                       {comment.replies.map((reply) => (
-                        <div key={reply.id} className="flex gap-3">
+                        <div
+                          key={reply.id}
+                          className={`flex gap-3 ${
+                            reply.is_admin
+                              ? "border-l-2 border-[var(--accent)] bg-[var(--accent)]/[0.04] dark:bg-[var(--accent)]/[0.08] rounded-r-sm px-3.5 py-3"
+                              : ""
+                          }`}
+                        >
                           <div className="shrink-0">{renderAvatar(reply, "small")}</div>
                           <div className="flex-1 min-w-0">
                             {renderAuthorMeta(reply, true)}
@@ -772,7 +791,13 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                               renderEditForm(reply.id, 2)
                             ) : (
                               <>
-                                <p className="type-body text-[var(--text-secondary)] break-words">
+                                <p
+                                  className={`type-body break-words ${
+                                    reply.is_admin
+                                      ? "text-[var(--text-primary)] font-medium"
+                                      : "text-[var(--text-secondary)]"
+                                  }`}
+                                >
                                   {renderContentWithMentions(reply.content)}
                                 </p>
                                 {reply.can_manage && (
