@@ -121,12 +121,14 @@ export function isAdminAuthorized(request: Request): boolean {
 }
 
 export function isAdminCommentKey(password: unknown): boolean {
-  if (typeof password !== "string" || password.length < 8) return false;
+  if (typeof password !== "string") return false;
+  const candidate = password.trim();
+  if (candidate.length < 8) return false;
   const expectedKey = process.env.ADMIN_COMMENT_KEY?.trim();
   if (!expectedKey || expectedKey.length < 8) return false;
 
   const expected = Buffer.from(expectedKey, "utf8");
-  const actual = Buffer.from(password, "utf8");
+  const actual = Buffer.from(candidate, "utf8");
   if (expected.length !== actual.length) return false;
   return crypto.timingSafeEqual(expected, actual);
 }
