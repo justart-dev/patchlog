@@ -625,13 +625,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
         ) : (
           organizedComments.map((comment) => (
             <div key={comment.id} className="py-6 space-y-4">
-              <div
-                className={`flex gap-3.5 ${
-                  comment.is_admin
-                    ? "border-l-2 border-[var(--accent)] bg-[var(--accent-surface)] rounded-r-sm px-4 py-3.5"
-                    : ""
-                }`}
-              >
+              <div className="flex gap-3.5">
                 <div className="shrink-0">{renderAvatar(comment, "medium")}</div>
                 <div className="flex-1 min-w-0">
                   {renderAuthorMeta(comment, false)}
@@ -710,7 +704,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                   {replyingTo === comment.id && (
                     <form
                       onSubmit={(e) => handleSubmitReply(e, comment.id)}
-                      className="mt-4 max-sm:-ml-[50px] border-l-2 border-[var(--border-hairline)] pl-3 sm:pl-4 space-y-2.5"
+                      className="mt-4 max-sm:-ml-[50px] pl-3 sm:pl-4 space-y-2.5"
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
@@ -774,16 +768,22 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                   )}
 
                   {comment.replies && comment.replies.length > 0 && (
-                    <div className="mt-4 max-sm:-ml-[50px] border-l-2 border-[var(--border-hairline)] pl-3 sm:pl-4 space-y-4">
+                    <div className="mt-4 max-sm:-ml-[50px] pl-1 sm:pl-4 space-y-4">
                       {comment.replies.map((reply) => (
-                        <div
-                          key={reply.id}
-                          className={`flex gap-2.5 sm:gap-3 ${
-                            reply.is_admin
-                              ? "rounded-sm bg-[var(--accent-surface)] px-2.5 py-2.5 sm:px-3.5 sm:py-3"
-                              : ""
-                          }`}
-                        >
+                        <div key={reply.id} className="flex gap-2 sm:gap-2.5">
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="mt-2 h-3 w-3 shrink-0 self-start text-[var(--text-muted)]"
+                          >
+                            <path d="M5 3v6.5a2 2 0 0 0 2 2h6" />
+                            <path d="M10.5 8.5 13 11 10.5 13.5" />
+                          </svg>
                           <div className="shrink-0">{renderAvatar(reply, "small")}</div>
                           <div className="flex-1 min-w-0">
                             {renderAuthorMeta(reply, true)}
