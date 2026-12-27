@@ -628,7 +628,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
               <div
                 className={`flex gap-3.5 ${
                   comment.is_admin
-                    ? "border-l-2 border-[var(--accent)] bg-[var(--accent)]/[0.04] dark:bg-[var(--accent)]/[0.08] rounded-r-sm px-4 py-3.5"
+                    ? "border-l-2 border-[var(--accent)] bg-[var(--accent-surface)] rounded-r-sm px-4 py-3.5"
                     : ""
                 }`}
               >
@@ -662,7 +662,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                           } else {
                             setReplyingTo(comment.id);
                             setReplyNickname((prev) => prev || nickname);
-                            setReplyContent(`@${comment.author_name} `);
+                            setReplyContent(`@${comment.author_name}\n`);
                           }
                         }}
                         className="font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -710,7 +710,7 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                   {replyingTo === comment.id && (
                     <form
                       onSubmit={(e) => handleSubmitReply(e, comment.id)}
-                      className="mt-4 pl-4 border-l-2 border-[var(--border-hairline)] space-y-2.5"
+                      className="mt-4 max-sm:-ml-[50px] border-l-2 border-[var(--border-hairline)] pl-3 sm:pl-4 space-y-2.5"
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
@@ -737,7 +737,8 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                       <textarea
                         value={replyContent}
                         onChange={(e) => setReplyContent(e.target.value)}
-                        placeholder={`@${comment.author_name} `}
+                        placeholder="답글 내용을 입력하세요"
+                        autoFocus
                         aria-label="답글 내용 입력"
                         maxLength={1000}
                         className="w-full p-3 type-body border border-[var(--border-hairline)] rounded-sm resize-none focus:outline-none focus:border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
@@ -773,13 +774,13 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
                   )}
 
                   {comment.replies && comment.replies.length > 0 && (
-                    <div className="mt-4 pl-4 border-l-2 border-[var(--border-hairline)] space-y-4">
+                    <div className="mt-4 max-sm:-ml-[50px] border-l-2 border-[var(--border-hairline)] pl-3 sm:pl-4 space-y-4">
                       {comment.replies.map((reply) => (
                         <div
                           key={reply.id}
-                          className={`flex gap-3 ${
+                          className={`flex gap-2.5 sm:gap-3 ${
                             reply.is_admin
-                              ? "border-l-2 border-[var(--accent)] bg-[var(--accent)]/[0.04] dark:bg-[var(--accent)]/[0.08] rounded-r-sm px-3.5 py-3"
+                              ? "rounded-sm bg-[var(--accent-surface)] px-2.5 py-2.5 sm:px-3.5 sm:py-3"
                               : ""
                           }`}
                         >

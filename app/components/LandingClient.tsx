@@ -261,7 +261,7 @@ export default function LandingClient() {
   return (
     <>
       {/* SECTION 1: FULL-BLEED LAYERED-DEPTH EDITORIAL POSTER HERO */}
-      <section className="relative isolate w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+      <section className="relative isolate flex min-h-svh w-full flex-col overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
         {/* Full-Bleed Backdrop Layer (bleeds edge-to-edge from y=0 behind borderless header) */}
         <div
           aria-hidden="true"
@@ -396,7 +396,7 @@ export default function LandingClient() {
         {/* Expanded Poster Visual Stage */}
         <div
           data-hero-stage
-          className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 pt-20 sm:pt-24"
+          className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-4 pt-20 sm:px-8 sm:pt-24"
         >
           <div className="relative flex min-h-[420px] sm:min-h-[510px] lg:min-h-[580px] items-center justify-center">
             {/* Full-Bleed Horizon Axis Line + Stark HUD Telemetry Labels (always aligned to lettering gap & unclipped across viewports) */}
