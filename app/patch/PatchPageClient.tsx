@@ -5,10 +5,12 @@ import { PatchList, type PatchLog } from "../components/patchList";
 import StatusDisplay from "../components/StatusDisplay";
 import { formatDateKST, getKSTDayOfWeek } from "../utils/dateFormatter";
 import type { LatestVideo } from "@/lib/marvel-latest-video";
+import NewPatchesBanner, { type RecentPatchSummary } from "../components/NewPatchesBanner";
 
 interface PatchPageClientProps {
   patchLogs: PatchLog[];
   latestVideo: LatestVideo | null;
+  recentPatches: RecentPatchSummary[];
   loadError?: string | null;
 }
 
@@ -104,6 +106,7 @@ function PatternAnalysisContent({ patchLogs }: { patchLogs: PatchLog[] }) {
 export default function PatchPageClient({
   patchLogs,
   latestVideo,
+  recentPatches,
   loadError,
 }: PatchPageClientProps) {
   const latestDate = useMemo(() => {
@@ -120,8 +123,9 @@ export default function PatchPageClient({
   }
 
   return (
-    <div className="pt-24 pb-20">
-      <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-10">
+    <div className="pt-16 pb-20">
+      <NewPatchesBanner patches={recentPatches} />
+      <div className="mx-auto w-full max-w-[1200px] px-6 pt-8 sm:px-10">
         {/* Direct Editorial Masthead */}
         <header className="pb-8 border-b border-[var(--border-hairline)] flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -179,7 +183,10 @@ export default function PatchPageClient({
             </aside>
 
             {/* Primary Archive Stream: below rail on mobile, left main column on desktop */}
-            <section className="order-2 lg:order-1 lg:col-span-8">
+            <section
+              id="patch-list"
+              className="order-2 lg:order-1 lg:col-span-8 scroll-mt-24"
+            >
               <div className="flex items-baseline justify-between mb-4">
                 <h2 className="type-body font-extrabold text-[var(--text-primary)]">
                   최신 업데이트 기록

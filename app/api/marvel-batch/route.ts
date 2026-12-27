@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { BatchLogger } from "@/lib/batch-logger";
 import { submitToIndexNow } from "@/lib/indexnow";
 import { isAdminAuthorized } from "@/lib/comment-auth";
+import { sendNewPatchNotifications } from "@/lib/web-push";
 
 // Vercel 서버리스 함수 타임아웃 확장 (Fluid Compute: Hobby 최대 300초)
 // 코드의 maxDuration이 대시보드 설정보다 우선하므로 여기서 300으로 명시한다.
@@ -110,6 +111,23 @@ async function runBatch(request: Request) {
           ])
         : { submitted: 0, ok: true };
 
+    // 5단계: 새로 번역된 패치를 브라우저 푸시로 구독자에게 알린다
+    const pushResult =
+      translatedIds.length > 0
+        ? await sendNewPatchNotifications(translatedIds).catch((pushError) => {
+            console.error("Push notification failed:", pushError);
+            return {
+              total: 0,
+              sent: 0,
+              failed: 0,
+              removed: 0,
+              skipped: true,
+              error:
+                pushError instanceof Error ? pushError.message : "Unknown error",
+            };
+          })
+        : { total: 0, sent: 0, failed: 0, removed: 0, skipped: true };
+
     // 배치 성공 로그
     if (logId) {
       await BatchLogger.logSuccess(logId, {
@@ -122,6 +140,7 @@ async function runBatch(request: Request) {
           crawl: crawlResult,
           translate: translateResult,
           indexnow: indexNowResult,
+          push: pushResult,
         },
       });
     }
@@ -134,6 +153,7 @@ async function runBatch(request: Request) {
         crawl: crawlResult,
         translate: translateResult,
         indexnow: indexNowResult,
+        push: pushResult,
       },
     });
   } catch (error) {
