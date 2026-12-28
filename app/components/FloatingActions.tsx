@@ -4,13 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import FeedbackForm from "./FeedbackForm";
 import PatchAlertsModal from "./PatchAlertsModal";
+import ShareModal from "./ShareModal";
 
 export default function FloatingActions() {
   const [open, setOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [noticeOpen, setNoticeOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    const handleOpenAlerts = () => {
+      setOpen(false);
+      setAlertsOpen(true);
+    };
+    window.addEventListener("patchlog:open-alerts", handleOpenAlerts);
+    return () => {
+      window.removeEventListener("patchlog:open-alerts", handleOpenAlerts);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -61,17 +74,17 @@ export default function FloatingActions() {
               type="button"
               onClick={() => {
                 setOpen(false);
-                setAlertsOpen(true);
+                setNoticeOpen(true);
               }}
               className={itemClass(open, "delay-150")}
               aria-hidden={!open}
               tabIndex={open ? 0 : -1}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                <path d="m3 11 18-5v12L3 14v-3z" />
+                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
               </svg>
-              <span>패치 알림</span>
+              <span>공지사항</span>
             </button>
 
             <button
@@ -149,6 +162,7 @@ export default function FloatingActions() {
 
       <FeedbackForm open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
       <PatchAlertsModal open={alertsOpen} onClose={() => setAlertsOpen(false)} />
+      <ShareModal open={noticeOpen} onClose={() => setNoticeOpen(false)} />
     </>
   );
 }

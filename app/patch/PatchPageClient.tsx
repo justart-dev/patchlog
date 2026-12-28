@@ -180,6 +180,36 @@ export default function PatchPageClient({
 
                 <PatternAnalysisContent patchLogs={patchLogs} />
               </section>
+
+              <section className="pt-8 border-t border-[var(--border-hairline)]">
+                <h2 className="type-body font-extrabold text-[var(--text-primary)]">
+                  새 패치 알림
+                </h2>
+                <p className="mt-1.5 type-sm text-[var(--text-secondary)] break-keep">
+                  새 패치가 올라오면 브라우저로 바로 알려드려요.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event("patchlog:open-alerts"))}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[var(--accent)] px-4 py-2.5 type-sm font-bold text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  </svg>
+                  <span>알림 받기</span>
+                </button>
+              </section>
             </aside>
 
             {/* Primary Archive Stream: below rail on mobile, left main column on desktop */}

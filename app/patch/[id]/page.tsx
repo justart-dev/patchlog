@@ -6,7 +6,7 @@ import { ArticleStructuredData, BreadcrumbStructuredData } from '../../component
 import { replaceEnglishTitles } from '../../utils/textReplacer';
 import { getSkillMap } from '../../utils/skillMapService';
 import { heroMap } from '../../utils/heroMap';
-import { buildCanonicalUrl, DEFAULT_OG_IMAGE_SIZE, SITE_BRAND_NAME, stripHtml } from '@/lib/site';
+import { buildCanonicalUrl, DYNAMIC_OG_IMAGE_SIZE, SITE_BRAND_NAME, stripHtml } from '@/lib/site';
 import { formatDateKST } from '../../utils/dateFormatter';
 
 interface PageProps {
@@ -30,6 +30,17 @@ function extractMentionedHeroes(text: string): Array<{ en: string; ko: string }>
   return mentioned;
 }
 
+function buildPatchOgImageUrl(title: string, publishedAt: string): string {
+  const dateLabel = formatDateKST(publishedAt, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  return buildCanonicalUrl(
+    `/api/og?type=patch&title=${encodeURIComponent(title)}&date=${encodeURIComponent(dateLabel)}`
+  );
+}
+
 export async function generateStaticParams() {
   const data = await getAllPatchIds();
   if (!data) return [];
@@ -51,14 +62,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const mentionedHeroes = extractMentionedHeroes(`${title} ${patch.title} ${plainBody}`);
   const canonicalUrl = buildCanonicalUrl(`/patch/${resolvedParams.id}`);
-  const dateLabel = formatDateKST(patch.published_at, {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-  const ogImageUrl = buildCanonicalUrl(
-    `/api/og?type=patch&title=${encodeURIComponent(title)}&date=${encodeURIComponent(dateLabel)}`
-  );
+  const ogImageUrl = buildPatchOgImageUrl(title, patch.published_at);
 
   return {
     robots: {
@@ -96,7 +100,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [
         {
           url: ogImageUrl,
-          ...DEFAULT_OG_IMAGE_SIZE,
+          ...DYNAMIC_OG_IMAGE_SIZE,
           alt: `${title} | 마블 라이벌즈 패치로그`,
         }
       ]
@@ -128,6 +132,7 @@ export default async function PatchDetailPage({ params }: PageProps) {
   const koTitle = replaceEnglishTitles(patch.title);
   const rawBody = patch.translated_ko || patch.content || '';
   const mentionedHeroes = extractMentionedHeroes(`${koTitle} ${patch.title} ${stripHtml(rawBody)}`);
+  const ogImageUrl = buildPatchOgImageUrl(koTitle, patch.published_at);
 
   return (
     <>
@@ -136,6 +141,7 @@ export default async function PatchDetailPage({ params }: PageProps) {
         content={rawBody}
         publishedAt={patch.published_at}
         url={buildCanonicalUrl(`/patch/${patch.id}`)}
+        image={ogImageUrl}
         sourceUrl={patch.url}
         mentionedHeroes={mentionedHeroes}
       />

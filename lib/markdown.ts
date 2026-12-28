@@ -66,7 +66,7 @@ export function buildSiteOverviewMarkdown(patches: PatchSummary[]) {
     : "_아직 등록된 패치가 없습니다._";
   return (
     `# ${SITE_BRAND_NAME} (패치로그)\n\n` +
-    `> 마블 라이벌즈(Marvel Rivals) 한글 패치노트 및 영웅 티어 리스트 사이트. Steam과 공식 홈페이지를 12시간마다 확인해 새 패치를 수집·번역해 한국어로 제공합니다.\n\n` +
+    `> 마블 라이벌즈(Marvel Rivals) 한글 패치노트 및 영웅 티어 리스트 사이트. Steam과 공식 홈페이지를 매일 3회(한국시간 06·18·20시) 확인해 새 패치를 수집·번역해 한국어로 제공합니다.\n\n` +
     `Patchlog translates Marvel Rivals patch notes into Korean using an in-game glossary (560+ mapped hero skills & keybinds) and publishes live tier rankings.\n\n` +
     `All core pages (\`/\`, \`/patch\`, \`/patch/:id\`, \`/tier-list\`) support Markdown via \`Accept: text/markdown\` content negotiation (\`Vary: Accept\`).\n\n` +
     `## 최신 패치노트 (Latest patches)\n\n` +
@@ -167,7 +167,7 @@ export function buildLlmsTxt(
     `# ${SITE_BRAND_NAME} (패치로그)\n\n` +
     `> 마블 라이벌즈(Marvel Rivals) 공식 패치노트·밸런스 조정·개발자 비전을 한국어로 번역하고, 승률·픽률 기반 영웅 티어 리스트 및 영웅별 패치 히스토리를 제공하는 비공식 한국어 허브입니다.\n\n` +
     `- 공식 사이트: ${SITE_URL}\n` +
-    `- 업데이트 주기: 12시간마다 Steam 및 공식 채널 자동 수집 후 한국어 번역 및 영문 잔류 재검증\n` +
+    `- 업데이트 주기: 매일 3회(한국시간 06·18·20시) Steam 및 공식 채널 자동 수집 후 한국어 번역 및 영문 잔류 재검증\n` +
     `- 마크다운 지원: \`/\`, \`/patch\`, \`/patch/:id\`, \`/tier-list\`, \`/hero/:slug\` 경로에 \`Accept: text/markdown\` 헤더로 요청하면 정제된 마크다운을 반환합니다.\n` +
     `- 현재 S티어 (${tierUpdatedAt} 기준): ${sTierSummary}\n\n` +
     `## 주요 페이지\n\n` +

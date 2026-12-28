@@ -163,7 +163,7 @@ const HERO_SAMPLES: HeroPatchSample[] = [
 const EDITORIAL_PILLARS = [
   {
     title: "Steam · 공식 공지 자동 감지",
-    body: "12시간마다 스팀과 마블 라이벌즈 공식 피드를 확인해 패치노트, 밸런스 조정, 개발자 비전을 빠짐없이 가져옵니다. 원문 이미지 설명까지 누락 없이 함께 정리합니다.",
+    body: "매일 한국시간 06·18·20시마다 스팀과 마블 라이벌즈 공식 피드를 확인해 패치노트, 밸런스 조정, 개발자 비전을 빠짐없이 가져옵니다. 원문 이미지 설명까지 누락 없이 함께 정리합니다.",
   },
   {
     title: "게임 용어 사전 기반 번역과 재검수",
@@ -184,7 +184,7 @@ const ARCHITECTURE_STAGES = [
     step: "01",
     role: "Trigger",
     title: "자동 수집",
-    body: "UTC 09:00 · 21:00마다 Steam 피드에서 새 패치를 감지합니다.",
+    body: "UTC 09:00 · 11:00 · 21:00마다 Steam 피드에서 새 패치를 감지합니다.",
     highlight: false,
   },
   {
@@ -541,7 +541,7 @@ export default function LandingClient() {
             <div className="mt-10 pt-8 border-t border-[var(--border-hairline)] grid grid-cols-2 divide-x divide-[var(--border-hairline)]">
               <div className="pr-6">
                 <p className="type-heading font-black tabular-nums text-[var(--text-primary)]">
-                  12시간
+                  하루 3회
                 </p>
                 <p className="mt-1.5 type-sm text-[var(--text-muted)]">
                   공식 피드 자동 추적 주기

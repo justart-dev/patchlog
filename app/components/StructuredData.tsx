@@ -56,6 +56,7 @@ export function ArticleStructuredData({
   publishedAt,
   updatedAt,
   url,
+  image,
   sourceUrl,
   mentionedHeroes = [],
 }: {
@@ -64,6 +65,7 @@ export function ArticleStructuredData({
   publishedAt: string;
   updatedAt?: string | null;
   url: string;
+  image?: string | null;
   sourceUrl?: string | null;
   mentionedHeroes?: Array<{ en: string; ko: string }>;
 }) {
@@ -81,7 +83,7 @@ export function ArticleStructuredData({
     headline: title,
     description: replaceEnglishTitles(stripHtml(content)).substring(0, 160),
     inLanguage: "ko-KR",
-    image: buildCanonicalUrl(DEFAULT_OG_IMAGE),
+    image: image || buildCanonicalUrl(DEFAULT_OG_IMAGE),
     datePublished: publishedAt,
     dateModified: updatedAt || publishedAt,
     author: PUBLISHER_ORG,

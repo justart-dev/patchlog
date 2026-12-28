@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildCanonicalUrl, DEFAULT_OG_IMAGE_SIZE } from "@/lib/site";
+import { buildCanonicalUrl, DYNAMIC_OG_IMAGE_SIZE } from "@/lib/site";
 import { TIER_SOURCE_URL } from "@/lib/tier-list";
 import { getTierList } from "@/lib/tier-list-source";
 import { TierListStructuredData } from "../components/StructuredData";
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: buildCanonicalUrl("/api/og?type=tier"),
-        ...DEFAULT_OG_IMAGE_SIZE,
+        ...DYNAMIC_OG_IMAGE_SIZE,
         alt: "마블 라이벌즈 티어 리스트 - 패치로그",
       },
     ],

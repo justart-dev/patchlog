@@ -9,7 +9,7 @@ import {
   buildHeroPatchHistory,
   getHeroProfile,
 } from "@/lib/hero-patches";
-import { buildCanonicalUrl, DEFAULT_OG_IMAGE_SIZE } from "@/lib/site";
+import { buildCanonicalUrl, DYNAMIC_OG_IMAGE_SIZE } from "@/lib/site";
 import { BreadcrumbStructuredData } from "@/app/components/StructuredData";
 import { addStylesToHtml, sanitizeHtml } from "@/app/utils/htmlUtils";
 import { replaceEnglishTitles, wrapSkillsWithUnderline } from "@/app/utils/textReplacer";
@@ -108,7 +108,7 @@ export async function generateMetadata({ params }: HeroPageProps): Promise<Metad
       images: [
         {
           url: ogImageUrl,
-          ...DEFAULT_OG_IMAGE_SIZE,
+          ...DYNAMIC_OG_IMAGE_SIZE,
           alt: `${profile.koName} 패치 히스토리 - 패치로그`,
         },
       ],
