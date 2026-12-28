@@ -63,7 +63,7 @@ export default function ShareModal({
 
   return (
     <div
-      className="fixed inset-0 z-[220] flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-[220] flex items-center justify-center bg-black/55 p-4"
       onClick={onClose}
     >
       <div
@@ -72,94 +72,63 @@ export default function ShareModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="notice-modal-title"
-        className="relative w-full max-w-[420px] surface-panel rounded-sm p-6 sm:p-7 shadow-2xl text-[var(--text-primary)] focus:outline-none"
+        className="relative w-full max-w-[396px] rounded-[14px] bg-[var(--bg-surface)] px-[26px] pt-7 pb-6 text-[var(--text-primary)] shadow-[0_20px_50px_-20px_rgba(17,19,24,0.28),0_0_0_1px_rgba(17,19,24,0.06)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.07)] focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+          className="absolute right-[18px] top-[18px] inline-flex h-[30px] w-[30px] items-center justify-center rounded-[8px] text-[var(--text-muted)] transition-[background-color,color] duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
           aria-label="닫기"
         >
           <svg
-            width="20"
-            height="20"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeLinecap="round"
-            strokeLinejoin="round"
             aria-hidden="true"
           >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
+            <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
 
-        <div className="flex items-start gap-3 pr-7">
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[var(--accent-surface)] text-[var(--accent)]"
-          >
-            <svg
-              className="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m3 11 18-5v12L3 14v-3z" />
-              <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
-            </svg>
-          </span>
-          <div className="min-w-0">
-            <h2
-              id="notice-modal-title"
-              className="type-body font-extrabold text-[var(--text-primary)] break-keep"
-            >
-              패치로그 공지사항
-            </h2>
-            <p className="mt-1 type-sm text-[var(--text-muted)] break-keep">
-              라이벌 여러분, 이용해 주셔서 감사합니다.
-            </p>
-          </div>
-        </div>
+        <h2
+          id="notice-modal-title"
+          className="pr-8 text-[20px] font-extrabold leading-[1.3] tracking-[-0.03em] text-[var(--text-primary)] break-keep"
+        >
+          패치로그를 찾아주셔서 감사합니다
+        </h2>
 
-        <div className="mt-5 space-y-3 rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 type-sm text-[var(--text-secondary)] leading-relaxed break-keep">
-          <p>
-            지금까지 누적{" "}
-            <strong className="font-bold text-[var(--text-primary)]">
-              5,000뷰를 넘겼어요
-            </strong>
-            . 작지만 의미 있는 성과입니다!
-          </p>
-          <p>
-            패치로그는 1인 개발자가 직접 만들고 운영하는 작은 프로젝트입니다.
-            유지에는 조금씩 비용이 들지만, 찾아와 주시는 분들이 있는 한 계속
-            개선하며 운영해 보려고 합니다.
-          </p>
-          <p>
-            도움이 되셨다면 주변의 마블 라이벌즈 플레이어들에게도 소개해 주세요.
-          </p>
-        </div>
+        <p className="mt-3.5 text-[14.5px] leading-[1.65] text-[var(--text-secondary)] break-keep">
+          누적 조회수가{" "}
+          <strong className="font-bold text-[var(--text-primary)]">5,000</strong>
+          을 넘겼어요.
+        </p>
+        <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[var(--text-secondary)] break-keep">
+          혼자 만들고 유지하는 작은 프로젝트인데, 꾸준히 찾아와 주셔서 계속
+          업데이트하고 있습니다.
+        </p>
+        <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[var(--text-secondary)] break-keep">
+          주변에 마블 라이벌즈 하시는 분 있으면 편하게 공유해 주세요.
+        </p>
 
-        <div className="mt-5 flex gap-2.5">
-          <button
-            type="button"
-            onClick={handleShare}
-            className="flex-1 rounded-sm bg-[var(--accent)] px-4 py-2.5 type-sm font-bold text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
-          >
-            {copied ? "링크 복사됨" : "사이트 공유하기"}
-          </button>
+        <div className="mt-[22px] flex gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-2.5 type-sm font-bold text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            className="h-11 rounded-[10px] bg-[var(--bg-subtle)] px-[18px] text-[14px] font-bold text-[var(--text-secondary)] transition-[background-color,color,transform] duration-150 hover:text-[var(--text-primary)] active:scale-[0.985]"
           >
             닫기
+          </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="h-11 flex-1 rounded-[10px] bg-[var(--text-primary)] px-[18px] text-[14px] font-bold text-[var(--bg-surface)] transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.985]"
+          >
+            {copied ? "복사됐어요" : "링크 복사"}
           </button>
         </div>
       </div>

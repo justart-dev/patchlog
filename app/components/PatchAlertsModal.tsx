@@ -14,12 +14,6 @@ type AlertsState =
   | "unsupported"
   | "error";
 
-const BENEFITS = [
-  "새 패치가 올라오면 바로 알림을 받아요",
-  "앱 설치나 회원가입 없이 한 번만 켜면 돼요",
-  "브라우저 설정에서 언제든 끌 수 있어요",
-];
-
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -79,14 +73,16 @@ async function ensureSwRegistration() {
   return navigator.serviceWorker.ready;
 }
 
+const titleClass =
+  "pr-8 text-[20px] font-extrabold leading-[1.3] tracking-[-0.03em] text-[var(--text-primary)] break-keep";
+const bodyClass =
+  "mt-3.5 text-[14.5px] leading-[1.65] text-[var(--text-secondary)] break-keep";
 const primaryButtonClass =
-  "w-full rounded-sm bg-[var(--accent)] px-4 py-3 type-sm font-bold text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] disabled:cursor-not-allowed disabled:opacity-60";
-
-const secondaryButtonClass =
-  "w-full rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 type-sm font-bold text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60";
-
-const infoBoxClass =
-  "rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4";
+  "h-11 w-full rounded-[10px] bg-[var(--accent)] px-[18px] text-[14px] font-bold text-white transition-[background-color,transform] duration-150 hover:bg-[var(--accent-hover)] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] disabled:cursor-not-allowed disabled:opacity-60";
+const inkButtonClass =
+  "h-11 rounded-[10px] bg-[var(--text-primary)] px-[18px] text-[14px] font-bold text-[var(--bg-surface)] transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60";
+const softButtonClass =
+  "h-11 rounded-[10px] bg-[var(--bg-subtle)] px-[18px] text-[14px] font-bold text-[var(--text-secondary)] transition-[background-color,color,transform] duration-150 hover:text-[var(--text-primary)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function PatchAlertsModal({
   open,
@@ -267,13 +263,13 @@ export default function PatchAlertsModal({
 
   return (
     <div
-      className="fixed inset-0 z-[220] flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-[220] flex items-center justify-center bg-black/55 p-4"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="relative w-full max-w-[420px] surface-panel rounded-sm shadow-2xl p-6 sm:p-7 focus:outline-none"
+        className="relative w-full max-w-[396px] rounded-[14px] bg-[var(--bg-surface)] px-[26px] pt-7 pb-6 text-[var(--text-primary)] shadow-[0_20px_50px_-20px_rgba(17,19,24,0.28),0_0_0_1px_rgba(17,19,24,0.06)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.07)] focus:outline-none"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -283,224 +279,220 @@ export default function PatchAlertsModal({
           type="button"
           onClick={onClose}
           aria-label="닫기"
-          className="absolute right-4 top-4 text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+          className="absolute right-[18px] top-[18px] inline-flex h-[30px] w-[30px] items-center justify-center rounded-[8px] text-[var(--text-muted)] transition-[background-color,color] duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
 
-        <div className="flex items-start gap-3 pr-7">
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[var(--accent-surface)] text-[var(--accent)]"
-          >
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-          </span>
-          <div className="min-w-0">
-            <h2
-              id="patch-alerts-title"
-              className="type-body font-extrabold text-[var(--text-primary)]"
-            >
-              새 패치 알림 받기
-            </h2>
-            <p className="mt-1.5 type-sm text-[var(--text-secondary)] break-keep">
-              새 패치가 올라오면 브라우저로 바로 알려드려요. 한 번만 켜두면 돼요.
-            </p>
+        {state === "checking" ? (
+          <div className="flex items-center justify-center gap-2.5 py-10 text-[14px] text-[var(--text-muted)]">
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--accent)]"
+            />
+            <span>확인하는 중이에요</span>
           </div>
-        </div>
+        ) : null}
 
-        <div className="mt-5">
-          {state === "checking" ? (
-            <div className="flex items-center justify-center gap-2.5 rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-8 type-sm text-[var(--text-muted)]">
-              <span
-                aria-hidden="true"
-                className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--accent)]"
-              />
-              <span>알림 설정을 확인하고 있어요</span>
-            </div>
-          ) : null}
+        {state === "prompt" ? (
+          <>
+            <h2 id="patch-alerts-title" className={titleClass}>
+              새 패치 올라오면
+              <br />
+              알려드릴까요?
+            </h2>
+            <p className={bodyClass}>
+              이 브라우저로 바로 보내드려요. 앱 설치 없이 언제든 끌 수 있어요.
+            </p>
 
-          {state === "prompt" ? (
-            <>
-              <ul className={`${infoBoxClass} space-y-2.5`}>
-                {BENEFITS.map((benefit) => (
-                  <li
-                    key={benefit}
-                    className="flex items-start gap-2.5 type-sm text-[var(--text-secondary)] break-keep"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-surface)] text-[var(--accent)]"
-                    >
-                      <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-                        <path d="m5 12 4.5 4.5L19 6.5" />
-                      </svg>
-                    </span>
-                    <span>{benefit}</span>
-                  </li>
-                ))}
-              </ul>
-
+            <div className="mt-[22px]">
               <button
                 type="button"
                 onClick={handleEnable}
                 disabled={busy}
-                className={`${primaryButtonClass} mt-4`}
+                className={primaryButtonClass}
               >
-                {busy ? "알림 설정 중..." : "알림 받기"}
+                {busy ? "설정 중..." : "알림 받기"}
               </button>
-              <p className="mt-3 text-center text-xs leading-relaxed text-[var(--text-muted)] break-keep">
-                버튼을 누르고 브라우저에서 ‘알림 허용’을 선택해 주세요.
-              </p>
-            </>
-          ) : null}
+            </div>
+            <div className="mt-2.5 text-center">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-2 py-1 text-[13px] font-semibold text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+              >
+                다음에
+              </button>
+            </div>
+          </>
+        ) : null}
 
-          {state === "subscribed" ? (
-            <>
-              <div className={`${infoBoxClass} flex items-start gap-3`}>
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white"
-                >
-                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m5 12 4.5 4.5L19 6.5" />
-                  </svg>
-                </span>
-                <div className="min-w-0">
-                  <p className="type-body font-bold text-[var(--text-primary)]">
-                    알림이 켜져 있어요
-                  </p>
-                  <p className="mt-1 type-sm text-[var(--text-secondary)] break-keep">
-                    이 브라우저로 새 패치가 올라오면 알려드릴게요.
-                  </p>
-                </div>
-              </div>
-
+        {state === "subscribed" ? (
+          <>
+            <h2 id="patch-alerts-title" className={titleClass}>
+              알림이 켜져 있어요
+            </h2>
+            <p className={bodyClass}>
+              새 패치가 올라오면 이 브라우저로 바로 알려드릴게요.
+            </p>
+            <div className="mt-[22px] flex gap-2">
               <button
                 type="button"
                 onClick={handleDisable}
                 disabled={busy}
-                className={`${secondaryButtonClass} mt-4`}
+                className={`${softButtonClass} flex-1`}
               >
                 {busy ? "끄는 중..." : "알림 끄기"}
               </button>
-            </>
-          ) : null}
+              <button
+                type="button"
+                onClick={onClose}
+                className={inkButtonClass}
+              >
+                닫기
+              </button>
+            </div>
+          </>
+        ) : null}
 
-          {state === "denied" ? (
-            <>
-              <div className={infoBoxClass}>
-                <p className="type-body font-bold text-[var(--text-primary)]">
-                  알림이 차단되어 있어요
-                </p>
-                <p className="mt-1.5 type-sm text-[var(--text-secondary)] break-keep">
-                  브라우저 주소창 왼쪽의 자물쇠(또는 사이트 설정)에서 알림을
-                  ‘허용’으로 바꾼 뒤 다시 확인해 주세요.
-                </p>
-              </div>
+        {state === "denied" ? (
+          <>
+            <h2 id="patch-alerts-title" className={titleClass}>
+              알림이 차단돼 있어요
+            </h2>
+            <p className={bodyClass}>
+              주소창 왼쪽 사이트 설정에서 알림을{" "}
+              <strong className="font-bold text-[var(--text-primary)]">허용</strong>
+              으로 바꾼 뒤 다시 눌러주세요.
+            </p>
+            <div className="mt-[22px]">
               <button
                 type="button"
                 onClick={() => {
                   setState("checking");
                   void refreshState();
                 }}
-                className={`${secondaryButtonClass} mt-4`}
+                className={`${inkButtonClass} w-full`}
               >
                 다시 확인
               </button>
-            </>
-          ) : null}
+            </div>
+          </>
+        ) : null}
 
-          {state === "ios-install" ? (
-            <>
-              <div className={infoBoxClass}>
-                <p className="type-body font-bold text-[var(--text-primary)] break-keep">
-                  아이폰은 홈 화면에 추가한 뒤 알림을 켤 수 있어요
-                </p>
-                <ol className="mt-2.5 space-y-2 type-sm text-[var(--text-secondary)] break-keep">
-                  <li>1. 사파리 아래쪽의 공유 버튼을 눌러요.</li>
-                  <li>2. ‘홈 화면에 추가’를 선택해요.</li>
-                  <li>3. 홈 화면의 패치로그 아이콘으로 열어서 알림을 켜요.</li>
-                </ol>
+        {state === "ios-install" ? (
+          <>
+            <h2 id="patch-alerts-title" className={titleClass}>
+              홈 화면에 추가해야
+              <br />
+              알림을 받을 수 있어요
+            </h2>
+            <div className="mt-4 flex flex-col gap-2 rounded-[10px] bg-[var(--bg-subtle)] px-4 py-3.5 text-[13.5px] leading-[1.5] text-[var(--text-secondary)]">
+              <div>
+                1. Safari 아래쪽{" "}
+                <strong className="font-bold text-[var(--text-primary)]">공유</strong>{" "}
+                버튼을 누르세요.
               </div>
+              <div>
+                2.{" "}
+                <strong className="font-bold text-[var(--text-primary)]">
+                  홈 화면에 추가
+                </strong>
+                를 선택하세요.
+              </div>
+              <div>3. 홈 화면 아이콘으로 열어 알림을 켜세요.</div>
+            </div>
+            <div className="mt-[22px]">
               <button
                 type="button"
                 onClick={onClose}
-                className={`${secondaryButtonClass} mt-4`}
+                className={`${inkButtonClass} w-full`}
               >
                 확인
               </button>
-            </>
-          ) : null}
+            </div>
+          </>
+        ) : null}
 
-          {state === "in-app" ? (
-            <>
-              <div className={infoBoxClass}>
-                <p className="type-body font-bold text-[var(--text-primary)] break-keep">
-                  지금 앱 안에서는 알림을 켤 수 없어요
-                </p>
-                <p className="mt-1.5 type-sm text-[var(--text-secondary)] break-keep">
-                  크롬이나 사파리에서{" "}
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    patchlog.vercel.app
-                  </span>
-                  을 열어 알림을 켜주세요.
-                </p>
-              </div>
+        {state === "in-app" ? (
+          <>
+            <h2 id="patch-alerts-title" className={titleClass}>
+              이 앱에서는 알림을
+              <br />
+              켤 수 없어요
+            </h2>
+            <p className={bodyClass}>
+              크롬이나 사파리에서{" "}
+              <strong className="font-bold text-[var(--text-primary)]">
+                patchlog.vercel.app
+              </strong>
+              을 열어 켜주세요.
+            </p>
+            <div className="mt-[22px]">
               <button
                 type="button"
                 onClick={onClose}
-                className={`${secondaryButtonClass} mt-4`}
+                className={`${inkButtonClass} w-full`}
               >
                 확인
               </button>
-            </>
-          ) : null}
+            </div>
+          </>
+        ) : null}
 
-          {state === "unsupported" ? (
-            <>
-              <div className={infoBoxClass}>
-                <p className="type-body font-bold text-[var(--text-primary)] break-keep">
-                  이 브라우저에서는 알림을 지원하지 않아요
-                </p>
-                <p className="mt-1.5 type-sm text-[var(--text-secondary)] break-keep">
-                  크롬, 엣지, 사파리 최신 버전에서 다시 시도해 주세요.
-                </p>
-              </div>
+        {state === "unsupported" ? (
+          <>
+            <h2 id="patch-alerts-title" className={titleClass}>
+              이 브라우저에서는
+              <br />
+              알림을 지원하지 않아요
+            </h2>
+            <p className={bodyClass}>
+              크롬, 엣지, 사파리 최신 버전에서 다시 시도해 주세요.
+            </p>
+            <div className="mt-[22px]">
               <button
                 type="button"
                 onClick={onClose}
-                className={`${secondaryButtonClass} mt-4`}
+                className={`${inkButtonClass} w-full`}
               >
                 확인
               </button>
-            </>
-          ) : null}
+            </div>
+          </>
+        ) : null}
 
-          {state === "error" ? (
-            <>
-              <div className={infoBoxClass}>
-                <p className="type-sm text-[var(--text-secondary)] break-keep">
-                  {errorMessage ||
-                    "알림을 설정하지 못했어요. 잠시 후 다시 시도해 주세요."}
-                </p>
-              </div>
+        {state === "error" ? (
+          <>
+            <h2 id="patch-alerts-title" className={titleClass}>
+              알림을 켜지 못했어요
+            </h2>
+            <p className={bodyClass}>
+              {errorMessage || "잠시 후 다시 시도해 주세요."}
+            </p>
+            <div className="mt-[22px]">
               <button
                 type="button"
                 onClick={handleEnable}
                 disabled={busy}
-                className={`${primaryButtonClass} mt-4`}
+                className={primaryButtonClass}
               >
-                {busy ? "알림 설정 중..." : "다시 시도"}
+                {busy ? "설정 중..." : "다시 시도"}
               </button>
-            </>
-          ) : null}
-        </div>
+            </div>
+          </>
+        ) : null}
       </div>
     </div>
   );
