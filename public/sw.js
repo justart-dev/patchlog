@@ -18,11 +18,15 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "새 패치가 올라왔어요";
   const options = {
     body: payload.body || "패치로그에 새 패치노트가 등록됐어요.",
-    icon: payload.icon || "/icons/icon-192.png",
-    badge: payload.badge || "/icons/icon-192.png",
+    icon: payload.icon || "/icons/notification-icon.png",
+    badge: payload.badge || "/icons/notification-badge.png",
     tag: payload.tag || "patchlog-new-patch",
     data: { url: payload.url || "/patch" },
   };
+
+  if (payload.image) {
+    options.image = payload.image;
+  }
 
   event.waitUntil(self.registration.showNotification(title, options));
 });
