@@ -114,14 +114,41 @@ export function replaceEnglishTitles(title: string): string {
   return result;
 }
 
+const GENERIC_BARE_SKILL_EXCLUSIONS = new Set([
+  "연계 공격",
+  "기본 공격",
+  "일반 공격",
+  "근접 공격",
+  "원거리 공격",
+  "특수 공격",
+  "치유 능력",
+  "강화 상태",
+]);
+
+const STANDARD_COMMAND_LABELS = new Set([
+  "(좌클릭)",
+  "(우클릭)",
+  "(패시브)",
+  "(궁극기)",
+  "(Shift)",
+  "(E)",
+  "(Q)",
+  "(C)",
+  "(F)",
+  "(X)",
+  "(Z)",
+  "(Ctrl)",
+  "(Space)",
+]);
+
 export function wrapSkillsWithUnderline(
   html: string,
   skillMap: Record<string, string>
 ) {
-  const skillNames = Object.values(skillMap);
+  const skillNames = Array.from(new Set(Object.values(skillMap))).sort(
+    (a, b) => b.length - a.length
+  );
   if (skillNames.length === 0) return html;
-
-  let result = html;
 
   const withUltimateVariant = (skillName: string): string[] => {
     const variants = [skillName];
@@ -134,33 +161,62 @@ export function wrapSkillsWithUnderline(
   };
 
   const splitSkillAndCommand = (value: string) => {
-    const match = value.match(/^(.*?)(\((?:좌클릭|우클릭|패시브|궁극기|Shift|E|Q|C|F|X|Ctrl|Space)\))$/);
+    const match = value.match(
+      /^(.*?)(\((?:좌클릭|우클릭|패시브|궁극기|Shift|E|Q|C|F|X|Z|Ctrl|Space|기타|협공 스킬|스킬|스페이스 바)\))$/
+    );
     if (!match) {
       return { label: value, command: "" };
     }
     return { label: match[1], command: match[2] };
   };
 
-  // 각 스킬명을 직접 찾아서 <u> 태그로 감싸기
+  // 태그·기존 <u>...</u>·제목(<h1~h3>)은 건드리지 않고 본문 텍스트만 변환
+  const replaceOutsideProtectedTags = (
+    input: string,
+    transform: (text: string) => string
+  ) => {
+    const tokens = input.split(/(<u\b[^>]*>[\s\S]*?<\/u>|<h[1-3]\b[^>]*>[\s\S]*?<\/h[1-3]>|<[^>]+>)/gi);
+    return tokens
+      .map((token, index) => (index % 2 === 1 ? token : transform(token)))
+      .join("");
+  };
+
+  let result = html;
+
+  // 1차: "스킬명(단축키)" 정확 일치 항목에 밑줄 적용 (긴 이름 우선)
   skillNames.forEach((skillName) => {
-    const variants = withUltimateVariant(skillName);
+    const { label, command } = splitSkillAndCommand(skillName);
+    const replacement = command ? `<u>${label}</u>${command}` : `<u>${label}</u>`;
 
-    variants.forEach((variant) => {
-      const { label, command } = splitSkillAndCommand(skillName);
-      const { label: variantLabel } = splitSkillAndCommand(variant);
-
-      // 이미 밑줄 처리된 경우 건너뛰기
-      if (result.includes(`<u>${label}</u>${command}`) || result.includes(`<u>${skillName}</u>`)) return;
-
-      const replacement = command ? `<u>${label}</u>${command}` : `<u>${label}</u>`;
+    withUltimateVariant(skillName).forEach((variant) => {
       const fullSkillPattern = new RegExp(escapeRegex(variant), "g");
-      result = result.replace(fullSkillPattern, replacement);
-
-      if (command && variantLabel !== variant) {
-        const splitPattern = new RegExp(`${escapeRegex(variantLabel)}${escapeRegex(command)}`, "g");
-        result = result.replace(splitPattern, replacement);
-      }
+      result = replaceOutsideProtectedTags(result, (text) =>
+        text.replace(fullSkillPattern, replacement)
+      );
     });
+  });
+
+  // 2차: 일반 패치 버그 수정 등에서 단축키 없이 등장한 단독 스킬명 보강
+  const bareCandidates = skillNames
+    .map((skillName) => splitSkillAndCommand(skillName))
+    .filter(({ label, command }) => {
+      if (!STANDARD_COMMAND_LABELS.has(command)) return false;
+      const trimmed = label.trim();
+      if (GENERIC_BARE_SKILL_EXCLUSIONS.has(trimmed)) return false;
+      return trimmed.replace(/\s+/g, "").length >= 4;
+    })
+    .sort((a, b) => b.label.length - a.label.length);
+
+  const seenBare = new Set<string>();
+  bareCandidates.forEach(({ label, command }) => {
+    const trimmed = label.trim();
+    if (seenBare.has(trimmed)) return;
+    seenBare.add(trimmed);
+    const barePattern = new RegExp(`${escapeRegex(trimmed)}(?!\\s*\\()`, "g");
+    const replacement = `<u>${trimmed}</u>${command}`;
+    result = replaceOutsideProtectedTags(result, (text) =>
+      text.replace(barePattern, replacement)
+    );
   });
 
   return result;

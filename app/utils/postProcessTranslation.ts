@@ -55,11 +55,14 @@ export function postProcessTranslation(options: PostProcessOptions): string {
     }
   });
 
-  // 2) 중복 키 표기 정리
-  translatedContent = translatedContent.replace(
-    /(\((?:좌클릭|우클릭|패시브|궁극기|Shift|E|Q|C|F|X|Ctrl|Space)\))(?:\1)+/g,
-    "$1"
-  );
+  // 2) 중복 키 표기 및 잔여 nbsp/빈 제목 정리
+  translatedContent = translatedContent
+    .replace(
+      /(\((?:좌클릭|우클릭|패시브|궁극기|Shift|E|Q|C|F|X|Z|Ctrl|Space)\))(?:\1)+/g,
+      "$1"
+    )
+    .replace(/&nbsp;|&#160;|\u00A0/gi, " ")
+    .replace(/<h([1-3])[^>]*>\s*<\/h\1>/gi, "");
 
   // 3) heroMap 기반 영웅명 치환
   const sortedHeroEntries = Object.entries(heroMap).sort(

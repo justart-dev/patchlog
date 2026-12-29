@@ -217,8 +217,7 @@ const ARCHITECTURE_STAGES = [
   },
 ];
 
-const CTA_BG_IMAGE =
-  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/page_bg_raw.jpg?t=1792140776";
+const CTA_BG_IMAGE = "/images/cta-bg.webp";
 
 function renderDirectionHighlight(word: "증가" | "감소") {
   const isIncrease = word === "증가";

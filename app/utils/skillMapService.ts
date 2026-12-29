@@ -70,7 +70,7 @@ async function fetchSkillMapFromDb(throwOnError = false): Promise<Record<string,
 const getCachedSkillMap = unstable_cache(
   async () => fetchSkillMapFromDb(true),
   ["marvel-skill-map-v1"],
-  { tags: [SKILL_MAP_TAG] }
+  { revalidate: 3600, tags: [SKILL_MAP_TAG] }
 );
 
 export function clearSkillMapCache() {
@@ -78,8 +78,12 @@ export function clearSkillMapCache() {
 }
 
 export async function getSkillMap(): Promise<Record<string, string>> {
-  // TEMP: bypass cache to test new DB entries
-  return fetchSkillMapFromDb(false);
+  try {
+    return await getCachedSkillMap();
+  } catch (error) {
+    console.warn("[skill-map] cache fetch failed, falling back to direct DB read:", error);
+    return fetchSkillMapFromDb(false);
+  }
 }
 
 export async function upsertSkillMap(skills: ParsedSkill[], source: string) {

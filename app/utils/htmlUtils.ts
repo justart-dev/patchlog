@@ -33,7 +33,8 @@ export function addStylesToHtml(html: string): string {
   // nbsp/연속 공백 정리 (모바일에서 단어 간격이 과하게 벌어지는 현상 방지)
   html = html
     .replace(/&nbsp;|&#160;/gi, " ")
-    .replace(/\u00A0/g, " ");
+    .replace(/\u00A0/g, " ")
+    .replace(/<h([1-3])[^>]*>\s*<\/h\1>/gi, "");
 
   // 페이지 헤더에 제목·날짜가 이미 표시되므로 본문 선두의 원문 머리말 및 중복 h1 제거
   html = html
@@ -192,14 +193,15 @@ export function addStylesToHtml(html: string): string {
   html = addStyle("th", "text-align: left; font-weight: 700; color: #1f2937; background-color: #f9fafb; border-bottom: 2px solid #e5e7eb; padding: 0.875rem 1rem; font-size: 0.9375rem;");
   html = addStyle("td", "border-bottom: 1px solid #f3f4f6; padding: 0.875rem 1rem; color: #4b5563; font-size: 1rem;");
 
-  // 새로운 효과 형광펜 하이라이트 (더 세련된 스타일)
+  // 새로운 효과 / 신규 효과 / 신규 작동 방식 형광펜 하이라이트
   html = html.replace(
-    /새로운 효과[:：]\s*/gi,
-    '<span style="display: inline-flex; align-items: center; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); color: #166534; padding: 0.2rem 0.5rem; border-radius: 0.25rem; font-weight: 600; font-size: 0.875rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);">새로운 효과</span>: '
+    /((?:새로운|신규)\s*(?:효과|작동\s*방식))[:：]\s*/gi,
+    '<span style="display: inline-flex; align-items: center; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); color: #166534; padding: 0.2rem 0.5rem; border-radius: 0.25rem; font-weight: 600; font-size: 0.875rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);">$1</span>: '
   );
 
   // 수치 변경사항 가독성 개선: 화살표 수치 구간 전체는 bold, 증가/감소 단어만 색상 강조
-  const valuePattern = "[0-9]+(?:\\.[0-9]+)?(?:m\\/s|\\/s|%|초|s|m|px|개|명|회|배)?";
+  const valuePattern =
+    "[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?(?:m\\/s|\\/s|m²|HP\\/s|HP|프레임|%|초|발|도|s|m|px|개|명|회|배)?(?:\\([0-9]+(?:\\.[0-9]+)?(?:m|s|초|%)\\))?";
   const formatChangeSegment = (oldValue: string, newValue: string) => {
     return `<strong style="font-weight: 800; color: #111827;">${oldValue} → ${newValue}</strong>`;
   };
@@ -216,25 +218,39 @@ export function addStylesToHtml(html: string): string {
     return `<span style="display: inline; margin-left: 0.06rem; padding: 0 0.14rem; border-radius: 0.12rem; background: ${bgColor}; box-shadow: ${boxShadow}; font-weight: 700; color: ${color}; line-height: 1.15;">${word}</span>`;
   };
 
-  // 화살표 수치 구간은 문맥과 상관없이 우선 bold 처리
-  html = html.replace(
-    new RegExp(`(${valuePattern})\\s*[→➡]\\s*(${valuePattern})`, "g"),
-    (_, oldValue, newValue) => formatChangeSegment(oldValue, newValue)
-  );
+  const arrowChangeRegex = new RegExp(`(${valuePattern})\\s*[→➡]\\s*(${valuePattern})`, "g");
+  const fromToRegex = new RegExp(`(${valuePattern})\\s*에서\\s*(${valuePattern})\\s*(으?로)`, "g");
+  const objectToRegex = new RegExp(`(${valuePattern})\\s*를\\s*(${valuePattern})\\s*(로)`, "g");
+  const objectToEuRegex = new RegExp(`(${valuePattern})\\s*을\\s*(${valuePattern})\\s*(으로)`, "g");
 
-  // 한국어 서술형 수치 변경도 함께 bold 처리
-  html = html.replace(
-    new RegExp(`(${valuePattern})\\s*에서\\s*(${valuePattern})\\s*로`, "g"),
-    (_, oldValue, newValue) => `${oldValue}에서 ${formatChangeSegment(oldValue, newValue)}로`
-  );
-  html = html.replace(
-    new RegExp(`(${valuePattern})\\s*에서\\s*(${valuePattern})\\s*으로`, "g"),
-    (_, oldValue, newValue) => `${oldValue}에서 ${formatChangeSegment(oldValue, newValue)}으로`
-  );
-  html = html.replace(
-    new RegExp(`(${valuePattern})\\s*를\\s*(${valuePattern})\\s*로`, "g"),
-    (_, oldValue, newValue) => `${oldValue}를 ${formatChangeSegment(oldValue, newValue)}로`
-  );
+  // HTML 태그 내부(속성/URL 등)는 건드리지 않고 텍스트 노드에서만 수치/방향 단어 강조
+  html = html.replace(/(<[^>]+>)|([^<]+)/g, (match, tag, textNode) => {
+    if (tag) return match;
+    let out = textNode;
+    // 한국어 서술형 수치 변경("45에서 50으로")은 중복 없이 "45 → 50으로"로 정규화
+    out = out.replace(
+      fromToRegex,
+      (_: string, oldValue: string, newValue: string, particle: string) =>
+        `${formatChangeSegment(oldValue, newValue)}${particle}`
+    );
+    out = out.replace(
+      objectToRegex,
+      (_: string, oldValue: string, newValue: string, particle: string) =>
+        `${formatChangeSegment(oldValue, newValue)}${particle}`
+    );
+    out = out.replace(
+      objectToEuRegex,
+      (_: string, oldValue: string, newValue: string, particle: string) =>
+        `${formatChangeSegment(oldValue, newValue)}${particle}`
+    );
+    // 이미 화살표로 작성된 수치 구간도 bold 처리
+    out = out.replace(
+      arrowChangeRegex,
+      (_: string, oldValue: string, newValue: string) =>
+        formatChangeSegment(oldValue, newValue)
+    );
+    return out;
+  });
 
   // 증가/감소/상향/하향 어간 색상 처리 (HTML 태그 내부는 제외)
   html = html.replace(

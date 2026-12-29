@@ -15,6 +15,8 @@ const nextConfig = {
       },
     ],
     unoptimized: false,
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2592000,
   },
   async redirects() {
     return [
