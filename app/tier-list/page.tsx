@@ -73,7 +73,7 @@ export default async function TierListPage() {
             <h1 className="text-4xl sm:text-6xl font-black tracking-tighter leading-none text-[var(--text-primary)]">
               MARVEL RIVALS
               <br />
-              <span className="text-[var(--text-muted)]">HEROES &amp; TIER LIST</span>
+              <span className="text-[var(--text-muted)]">HERO · TIER LIST</span>
             </h1>
             <p className="mt-4 max-w-[56ch] type-body text-[var(--text-secondary)] break-keep">
               승률과 픽률로 정리한 영웅 순위입니다. 역할별로 지금 메타의 주력 픽을 확인하고, 영웅을 선택해 역대 밸런스 패치 이력까지 볼 수 있습니다.
