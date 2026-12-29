@@ -14,7 +14,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   { name: "소개", href: "/" },
   { name: "패치노트", href: "/patch" },
-  { name: "티어표", href: "/tier-list" },
+  { name: "영웅·티어표", href: "/tier-list" },
   { name: "사이트 통계", href: "https://cloud.umami.is/share/X4DLIuA7E54r6Fi9", blank: true },
 ];
 
@@ -85,7 +85,9 @@ export function Navbar() {
               const isActive =
                 item.href === "/"
                   ? pathname === "/"
-                  : !item.blank && pathname.startsWith(item.href);
+                  : !item.blank &&
+                    (pathname.startsWith(item.href) ||
+                      (item.href === "/tier-list" && pathname.startsWith("/hero")));
 
               return (
                 <Link
@@ -148,7 +150,9 @@ export function Navbar() {
               const isActive =
                 item.href === "/"
                   ? pathname === "/"
-                  : !item.blank && pathname.startsWith(item.href);
+                  : !item.blank &&
+                    (pathname.startsWith(item.href) ||
+                      (item.href === "/tier-list" && pathname.startsWith("/hero")));
 
               return (
                 <Link
