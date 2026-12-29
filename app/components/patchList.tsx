@@ -13,6 +13,7 @@ export interface PatchLog {
   translated_ko?: string;
   capsule_image: string;
   view_count?: number;
+  comment_count?: number;
 }
 
 interface PatchListProps {
@@ -81,7 +82,12 @@ export const PatchList = memo(function PatchList({
                 </span>
               </span>
 
-              <span className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+              <span className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                {typeof log.comment_count === "number" && log.comment_count > 0 ? (
+                  <span className="type-sm font-semibold tabular-nums text-[var(--accent)] whitespace-nowrap">
+                    댓글 {log.comment_count.toLocaleString("ko-KR")}
+                  </span>
+                ) : null}
                 {typeof log.view_count === "number" ? (
                   <span className="type-sm tabular-nums text-[var(--text-muted)] whitespace-nowrap">
                     조회 {log.view_count.toLocaleString("ko-KR")}

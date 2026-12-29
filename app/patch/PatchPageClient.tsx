@@ -1,16 +1,20 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
 import { PatchList, type PatchLog } from "../components/patchList";
 import StatusDisplay from "../components/StatusDisplay";
 import { formatDateKST, getKSTDayOfWeek } from "../utils/dateFormatter";
+import { replaceEnglishTitles } from "../utils/textReplacer";
 import type { LatestVideo } from "@/lib/marvel-latest-video";
+import type { RecentCommentItem } from "@/lib/community";
 import NewPatchesBanner, { type RecentPatchSummary } from "../components/NewPatchesBanner";
 
 interface PatchPageClientProps {
   patchLogs: PatchLog[];
   latestVideo: LatestVideo | null;
   recentPatches: RecentPatchSummary[];
+  recentComments?: RecentCommentItem[];
   loadError?: string | null;
 }
 
@@ -107,6 +111,7 @@ export default function PatchPageClient({
   patchLogs,
   latestVideo,
   recentPatches,
+  recentComments = [],
   loadError,
 }: PatchPageClientProps) {
   const latestDate = useMemo(() => {
@@ -210,6 +215,50 @@ export default function PatchPageClient({
                   <span>알림 받기</span>
                 </button>
               </section>
+
+              {recentComments.length > 0 ? (
+                <section className="pt-8 border-t border-[var(--border-hairline)]">
+                  <h2 className="type-body font-extrabold text-[var(--text-primary)] mb-4">
+                    최근 댓글
+                  </h2>
+                  <ul className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+                    {recentComments.map((comment) => (
+                      <li key={comment.id}>
+                        <Link
+                          href={`/patch/${comment.patchLogId}#comments`}
+                          prefetch={false}
+                          className="group block py-3 transition-colors duration-150 hover:bg-[var(--bg-surface)] px-2 -mx-2 rounded-sm"
+                        >
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 min-w-0">
+                              <span className="truncate text-[13px] font-bold text-[var(--text-primary)]">
+                                {comment.authorName}
+                              </span>
+                              {comment.isAdmin ? (
+                                <span className="shrink-0 text-[11px] font-bold text-[var(--accent)]">
+                                  운영자
+                                </span>
+                              ) : null}
+                            </span>
+                            <time className="shrink-0 text-[12px] tabular-nums text-[var(--text-muted)]">
+                              {formatDateKST(comment.createdAt, {
+                                month: "2-digit",
+                                day: "2-digit",
+                              })}
+                            </time>
+                          </div>
+                          <p className="mt-1 line-clamp-2 text-[13.5px] leading-[1.45] text-[var(--text-secondary)] break-keep">
+                            {comment.content}
+                          </p>
+                          <p className="mt-1 truncate text-[12px] text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors duration-150">
+                            {replaceEnglishTitles(comment.patchTitle)}
+                          </p>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
             </aside>
 
             {/* Primary Archive Stream: below rail on mobile, left main column on desktop */}

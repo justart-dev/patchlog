@@ -16,6 +16,7 @@ import {
   extractPatchHeroSections,
   injectHeroSectionAnchors,
 } from "@/lib/hero-patches";
+import PatchReactionPoll from "../../components/PatchReactionPoll";
 
 const CommentSection = dynamic(() => import("../../components/CommentSection"), {
   loading: () => (
@@ -318,6 +319,9 @@ export default function PatchDetailClient({
               </div>
             )}
           </nav>
+
+          {/* Reaction Poll */}
+          <PatchReactionPoll patchLogId={patchDetail.id} />
 
           {/* Comments Section */}
           <section id="comments" className="pt-10">
