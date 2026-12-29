@@ -33,29 +33,32 @@ export default function ShareModal({
 
   if (!open) return null;
 
-  const handleShare = async () => {
+  const handleCopyLink = async () => {
     const shareUrl = window.location.origin;
-    const shareData = {
-      title: "패치로그 Patchlog - 마블 라이벌즈 한글 패치노트",
-      text: "마블 라이벌즈 최신 패치노트와 영웅 티어표를 한국어로 빠르게 확인하세요.",
-      url: shareUrl,
-    };
-
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share(shareData);
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
-        }
-      }
-    }
 
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
+      return;
+    } catch {
+      // Clipboard API가 막힌 환경에서 execCommand로 대체
+    }
+
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = shareUrl;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      if (ok) {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      }
     } catch {
       // 클립보드 권한이 거부된 환경은 조용히 무시
     }
@@ -125,7 +128,7 @@ export default function ShareModal({
           </button>
           <button
             type="button"
-            onClick={handleShare}
+            onClick={handleCopyLink}
             className="h-11 flex-1 rounded-[10px] bg-[var(--text-primary)] px-[18px] text-[14px] font-bold text-[var(--bg-surface)] transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.985]"
           >
             {copied ? "복사됐어요" : "링크 복사"}
