@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import {
   deriveAuthorTag,
@@ -288,9 +287,6 @@ export async function POST(request: Request) {
     if (error) {
       throw error;
     }
-
-    revalidateTag("comments-summary", "max");
-    revalidatePath("/patch");
 
     return NextResponse.json(
       { success: true, data: toPublicComment(data) },

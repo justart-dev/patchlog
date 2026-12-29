@@ -12,27 +12,31 @@ interface ReactionState {
 
 const OPTIONS: {
   id: ReactionType;
+  emoji: string;
   label: string;
   barColor: string;
   activeClass: string;
 }[] = [
   {
     id: "good",
-    label: "갓패치",
+    emoji: "👍",
+    label: "좋아요",
     barColor: "var(--semantic-buff)",
     activeClass:
       "border-[var(--semantic-buff)] bg-[var(--semantic-buff-surface)] text-[var(--semantic-buff)]",
   },
   {
     id: "ok",
-    label: "무난",
+    emoji: "😐",
+    label: "무난해요",
     barColor: "var(--text-primary)",
     activeClass:
       "border-[var(--text-primary)] bg-[var(--bg-subtle)] text-[var(--text-primary)]",
   },
   {
     id: "bad",
-    label: "별로",
+    emoji: "👎",
+    label: "별로에요",
     barColor: "var(--accent)",
     activeClass:
       "border-[var(--accent)] bg-[var(--accent-surface)] text-[var(--accent)]",
@@ -135,11 +139,7 @@ export default function PatchReactionPoll({
           <span className="type-sm font-semibold tabular-nums text-[var(--text-muted)]">
             {state.total.toLocaleString("ko-KR")}명 참여
           </span>
-        ) : (
-          <span className="type-sm text-[var(--text-muted)]">
-            로그인 없이 한 번 클릭
-          </span>
-        )}
+        ) : null}
       </div>
 
       <div className="grid grid-cols-3 gap-2.5">
@@ -162,11 +162,16 @@ export default function PatchReactionPoll({
                   : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
               }`}
             >
-              <div className="relative z-10 flex items-baseline justify-between gap-2">
-                <span className="text-[14px] font-bold">{option.label}</span>
+              <div className="relative z-10 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] font-bold">
+                  <span aria-hidden="true" className="text-[16px] leading-none">
+                    {option.emoji}
+                  </span>
+                  <span>{option.label}</span>
+                </span>
                 {showResults ? (
                   <span className="text-[13px] font-semibold tabular-nums opacity-80">
-                    {state.total > 0 ? `${percent}%` : "0"}
+                    {state.total > 0 ? `${percent}%` : "0%"}
                   </span>
                 ) : null}
               </div>
