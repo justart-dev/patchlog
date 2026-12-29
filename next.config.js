@@ -13,6 +13,14 @@ const nextConfig = {
         protocol: "https",
         hostname: "cdn.akamai.steamstatic.com",
       },
+      {
+        protocol: "https",
+        hostname: "r.res.easebar.com",
+      },
+      {
+        protocol: "https",
+        hostname: "clan.cloudflare.steamstatic.com",
+      },
     ],
     unoptimized: false,
     formats: ["image/avif", "image/webp"],

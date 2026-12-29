@@ -6,14 +6,36 @@
 export function addStylesToHtml(html: string): string {
   if (!html) return "";
 
+  const OPTIMIZABLE_IMAGE_HOSTS = new Set([
+    "r.res.easebar.com",
+    "clan.cloudflare.steamstatic.com",
+    "shared.akamai.steamstatic.com",
+    "cdn.akamai.steamstatic.com",
+  ]);
+
+  const toOptimizedImageUrl = (rawUrl: string): string => {
+    const clean = rawUrl.trim().replace(/&amp;/g, "&");
+    if (!/^https:\/\//i.test(clean)) return clean;
+    try {
+      const parsed = new URL(clean);
+      if (OPTIMIZABLE_IMAGE_HOSTS.has(parsed.hostname)) {
+        return `/_next/image?url=${encodeURIComponent(clean)}&w=1200&q=75`;
+      }
+    } catch {
+      // 잘못된 URL은 원본 그대로 유지
+    }
+    return clean;
+  };
+
   const toSafeImageTag = (rawUrl: string) => {
     const url = rawUrl.trim().replace(/&amp;/g, "&");
     if (!/^https?:\/\//i.test(url)) return "";
-    const escapedUrl = url
+    const finalUrl = toOptimizedImageUrl(url);
+    const escapedUrl = finalUrl
       .replace(/"/g, "&quot;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
-    return `<img src="${escapedUrl}" alt="patch image" loading="lazy" />`;
+    return `<img src="${escapedUrl}" alt="patch image" loading="lazy" decoding="async" />`;
   };
 
   // 이스케이프 문자 제거
@@ -56,6 +78,27 @@ export function addStylesToHtml(html: string): string {
   html = html
     .replace(/\[img\s+src=["']([^"']+)["']\s*\]/gi, (_, src) => toSafeImageTag(src))
     .replace(/\[img\]([\s\S]*?)\[\/img\]/gi, (_, src) => toSafeImageTag(src));
+
+  // 기존 HTML <img>의 허용된 외부 이미지도 Next.js /_next/image(WebP/AVIF, w=1200)로 경유시켜 용량 절감
+  html = html.replace(/<img\b([^>]*)>/gi, (_full, rawAttrs: string) => {
+    const isSelfClosing = rawAttrs.trimEnd().endsWith("/");
+    let nextAttrs = (isSelfClosing ? rawAttrs.trimEnd().slice(0, -1) : rawAttrs).replace(
+      /\bsrc=(["'])([^"']+)\1/i,
+      (srcMatch, quote: string, srcVal: string) => {
+        if (srcVal.startsWith("/_next/image")) return srcMatch;
+        const optimized = toOptimizedImageUrl(srcVal);
+        if (optimized === srcVal) return srcMatch;
+        return `src=${quote}${optimized}${quote}`;
+      }
+    );
+    if (!/\bloading=/i.test(nextAttrs)) {
+      nextAttrs += ' loading="lazy"';
+    }
+    if (!/\bdecoding=/i.test(nextAttrs)) {
+      nextAttrs += ' decoding="async"';
+    }
+    return `<img${nextAttrs}${isSelfClosing ? " />" : ">"}`;
+  });
 
   // 한 문단에 붙은 번호 목록(예: "1. ... 2. ... 3. ...")을 줄바꿈 처리
   html = html.replace(/<p([^>]*)>([\s\S]*?)<\/p>/gi, (full, attrs, content) => {
