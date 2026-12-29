@@ -13,6 +13,8 @@ export interface PatchLog {
   translated_ko?: string;
   capsule_image: string;
   view_count?: number;
+  comment_count?: number;
+  reaction_count?: number;
 }
 
 interface PatchListProps {
@@ -81,12 +83,37 @@ export const PatchList = memo(function PatchList({
                 </span>
               </span>
 
-              <span className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-                {typeof log.view_count === "number" ? (
-                  <span className="type-sm tabular-nums text-[var(--text-muted)] whitespace-nowrap">
-                    조회 {log.view_count.toLocaleString("ko-KR")}
-                  </span>
-                ) : null}
+              <span className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                <span className="inline-flex items-center gap-2 type-sm tabular-nums text-[var(--text-muted)] whitespace-nowrap">
+                  {typeof log.view_count === "number" ? (
+                    <span>조회 {log.view_count.toLocaleString("ko-KR")}</span>
+                  ) : null}
+                  {typeof log.comment_count === "number" && log.comment_count > 0 ? (
+                    <>
+                      {typeof log.view_count === "number" ? (
+                        <span aria-hidden="true" className="opacity-45">
+                          ·
+                        </span>
+                      ) : null}
+                      <span className="font-semibold text-[var(--text-secondary)]">
+                        댓글 {log.comment_count.toLocaleString("ko-KR")}
+                      </span>
+                    </>
+                  ) : null}
+                  {typeof log.reaction_count === "number" && log.reaction_count > 0 ? (
+                    <>
+                      {typeof log.view_count === "number" ||
+                      (typeof log.comment_count === "number" && log.comment_count > 0) ? (
+                        <span aria-hidden="true" className="opacity-45">
+                          ·
+                        </span>
+                      ) : null}
+                      <span className="font-semibold text-[var(--text-secondary)]">
+                        투표 {log.reaction_count.toLocaleString("ko-KR")}
+                      </span>
+                    </>
+                  ) : null}
+                </span>
 
                 <svg
                   className="hidden sm:block w-4 h-4 shrink-0 text-[var(--text-muted)] transition-[transform,color] duration-150 group-hover:translate-x-1 group-hover:text-[var(--accent)]"

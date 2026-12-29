@@ -443,7 +443,7 @@ samp {
   color: var(--text-secondary) !important;
 }
 
-.dark article a {
+.dark .patch-content a {
   color: var(--semantic-buff) !important;
   border-bottom-color: rgba(96, 165, 250, 0.35) !important;
 }

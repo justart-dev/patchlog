@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getClientIp, hashClientIp, isValidUuid } from "@/lib/comment-auth";
 import { rateLimit } from "@/lib/rate-limit";
@@ -126,6 +127,9 @@ export async function POST(request: Request) {
         });
       if (insertError) throw insertError;
     }
+
+    revalidateTag("patch-engagement", "max");
+    revalidatePath("/patch");
 
     const summary = await getReactionSummary(body.patch_log_id, voterHash);
     return NextResponse.json({ success: true, ...summary });

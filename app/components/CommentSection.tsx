@@ -23,6 +23,48 @@ interface CommentSectionProps {
 
 const NICKNAME_STORAGE_KEY = "patchlog-comment-nickname";
 
+const NICKNAME_PREFIXES = [
+  "졸린",
+  "배고픈",
+  "신난",
+  "지나가던",
+  "퇴근한",
+  "새벽의",
+  "행복한",
+  "궁아끼는",
+  "한타중인",
+  "버스탄",
+  "진지한",
+  "야식먹는",
+];
+
+const NICKNAME_HEROES = [
+  "제프",
+  "스파이디",
+  "아이언맨",
+  "그루트",
+  "로켓",
+  "캡아",
+  "토르",
+  "헐크",
+  "로키",
+  "매직",
+  "베놈",
+  "울버린",
+  "맨티스",
+  "스톰",
+  "헬라",
+  "호크아이",
+];
+
+const generateRandomNickname = (): string => {
+  const prefix =
+    NICKNAME_PREFIXES[Math.floor(Math.random() * NICKNAME_PREFIXES.length)];
+  const hero =
+    NICKNAME_HEROES[Math.floor(Math.random() * NICKNAME_HEROES.length)];
+  return `${prefix} ${hero}`;
+};
+
 const organizeComments = (comments: Comment[]): Comment[] => {
   const commentMap = new Map<string, Comment>();
   const rootComments: Comment[] = [];
@@ -101,14 +143,21 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(NICKNAME_STORAGE_KEY);
-      if (saved) {
-        setNickname(saved);
-        setReplyNickname(saved);
-      }
+      const initial = saved?.trim() || generateRandomNickname();
+      setNickname(initial);
+      setReplyNickname(initial);
     } catch {
-      // ignore storage errors
+      const fallback = generateRandomNickname();
+      setNickname(fallback);
+      setReplyNickname(fallback);
     }
   }, []);
+
+  const handleRerollNickname = () => {
+    const next = generateRandomNickname();
+    setNickname(next);
+    setReplyNickname(next);
+  };
 
   const persistNickname = (value: string) => {
     const trimmed = value.trim();
@@ -526,13 +575,10 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-6">
+      <div className="mb-6">
         <h2 className="type-heading font-black text-[var(--text-primary)] tabular-nums">
           댓글 {getTotalCommentCount(organizedComments)}
         </h2>
-        <span className="type-sm text-[var(--text-muted)]">
-          로그인 없이 닉네임과 비밀번호로 바로 참여할 수 있습니다.
-        </span>
       </div>
 
       {feedback ? (
@@ -566,15 +612,39 @@ export default function CommentSection({ patchLogId }: CommentSectionProps) {
 
         <div className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input
-              type="text"
-              value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
-              placeholder="닉네임 (2~16자)"
-              aria-label="닉네임"
-              maxLength={16}
-              className="w-full px-3.5 py-2.5 type-sm border border-[var(--border-hairline)] rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
-            />
+            <div className="relative">
+              <input
+                type="text"
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                placeholder="닉네임 (2~16자)"
+                aria-label="닉네임"
+                maxLength={16}
+                className="w-full pl-3.5 pr-9 py-2.5 type-sm border border-[var(--border-hairline)] rounded-sm bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
+              />
+              <button
+                type="button"
+                onClick={handleRerollNickname}
+                title="다른 닉네임"
+                aria-label="다른 닉네임 생성"
+                className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <path d="M21 3v6h-6" />
+                </svg>
+              </button>
+            </div>
             <input
               type="password"
               value={password}

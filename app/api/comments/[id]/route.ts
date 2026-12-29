@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import {
   getClientIp,
@@ -226,6 +227,9 @@ export async function DELETE(
     if (error) {
       throw error;
     }
+
+    revalidateTag("patch-engagement", "max");
+    revalidatePath("/patch");
 
     return NextResponse.json({ success: true });
   } catch (error) {
