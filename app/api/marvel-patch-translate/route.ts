@@ -6,6 +6,7 @@ import marvelPrompt from "../../utils/marvel.json";
 import { getSkillMap } from "../../utils/skillMapService";
 import { systemGlossary } from "../../utils/systemGlossary";
 import { postProcessTranslation } from "../../utils/postProcessTranslation";
+import { repairUntranslatedEnglishSpans } from "../../utils/repairEnglishLeftovers";
 import { convertUtcDateTimesToKorean } from "../../utils/utcDateFormatter";
 
 const supabaseUrl = process.env.SUPABASE_URL!;
@@ -56,6 +57,9 @@ export async function POST(request: Request) {
       model?: string;
       tokens?: number;
       duration_ms?: number;
+      english_detected?: number;
+      english_repaired?: number;
+      english_remaining?: number;
       error?: string;
     }> = [];
 
@@ -168,6 +172,22 @@ export async function POST(request: Request) {
           translatedContent = translatedContent.replace(placeholder, tag);
         });
 
+        // 영문/한영 혼용 누락 텍스트 노드를 postProcess 치환 전에 통째로 재번역 (문맥 일관성 확보)
+        const repairResult = await repairUntranslatedEnglishSpans({
+          html: translatedContent,
+          skillMap,
+          model: marvelPrompt.model,
+          openaiApiKey,
+        });
+        translatedContent = repairResult.html;
+        const totalDuration = apiDuration + repairResult.durationMs;
+
+        if (repairResult.detectedCount > 0) {
+          console.warn(
+            `English leftover repair for ${log.id}: detected=${repairResult.detectedCount}, repaired=${repairResult.repairedCount}, remaining=${repairResult.remainingSpans.length}`
+          );
+        }
+
         // 후처리: skillMap, heroMap, systemGlossary 치환 (protectedTerms는 빈 배열 — 영문 복원 안 함)
         translatedContent = postProcessTranslation({
           translatedContent,
@@ -198,7 +218,10 @@ export async function POST(request: Request) {
           status: "success",
           model: openaiData.model,
           tokens: openaiData.usage?.total_tokens,
-          duration_ms: apiDuration,
+          duration_ms: totalDuration,
+          english_detected: repairResult.detectedCount,
+          english_repaired: repairResult.repairedCount,
+          english_remaining: repairResult.remainingSpans.length,
         });
 
         await new Promise((resolve) => setTimeout(resolve, 1000));

@@ -236,10 +236,10 @@ export function addStylesToHtml(html: string): string {
   html = addStyle("th", "text-align: left; font-weight: 700; color: #1f2937; background-color: #f9fafb; border-bottom: 2px solid #e5e7eb; padding: 0.875rem 1rem; font-size: 0.9375rem;");
   html = addStyle("td", "border-bottom: 1px solid #f3f4f6; padding: 0.875rem 1rem; color: #4b5563; font-size: 1rem;");
 
-  // 새로운 효과 / 신규 효과 / 신규 작동 방식 형광펜 하이라이트
+  // 새로운 효과 / 신규 효과 / 신규 작동 방식 형광펜 하이라이트 (증가/감소와 동일한 인라인 스타일, 색상만 녹색)
   html = html.replace(
     /((?:새로운|신규)\s*(?:효과|작동\s*방식))[:：]\s*/gi,
-    '<span style="display: inline-flex; align-items: center; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); color: #166534; padding: 0.2rem 0.5rem; border-radius: 0.25rem; font-weight: 600; font-size: 0.875rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);">$1</span>: '
+    '<span style="display: inline; padding: 0 0.14rem; border-radius: 0.12rem; background: linear-gradient(180deg, transparent 38%, rgba(220, 252, 231, 0.82) 38%); box-shadow: inset 0 -0.07em 0 rgba(187, 247, 208, 0.45); font-weight: 700; color: #166534; line-height: 1.15;">$1</span>: '
   );
 
   // 수치 변경사항 가독성 개선: 화살표 수치 구간 전체는 bold, 증가/감소 단어만 색상 강조
